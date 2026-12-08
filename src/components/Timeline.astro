@@ -1,0 +1,45 @@
+---
+import { EXPERIENCE } from '../data/experience';
+
+interface Props {
+  /** compact = only the first `short` bullets of each role (home page) */
+  compact?: boolean;
+  headingLevel?: 'h3' | 'h2';
+}
+const { compact = false, headingLevel: H = 'h3' } = Astro.props;
+---
+
+<ol class="relative space-y-10 border-l-2 border-line pl-6 sm:pl-8">
+  {
+    EXPERIENCE.map((job) => (
+      <li class="relative">
+        <span class="absolute -left-[33px] top-1.5 grid size-4 place-items-center rounded-full border-2 border-accent bg-bg sm:-left-[41px]" aria-hidden="true">
+          <span class="size-1.5 rounded-full bg-accent" />
+        </span>
+        <H class="text-xl font-bold tracking-tight text-ink">{job.company}</H>
+        <p class="mt-0.5 text-sm text-faint">
+          {job.location}
+          {job.about && !compact && <span> · {job.about}</span>}
+        </p>
+        <div class="mt-4 space-y-6">
+          {job.roles.map((role) => (
+            <div>
+              <div class="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+                <p class="font-semibold text-ink">{role.title}</p>
+                <p class="shrink-0 font-mono text-xs text-faint">
+                  <time datetime={role.start}>{role.period.split(' – ')[0]}</time> – {role.end ? <time datetime={role.end}>{role.period.split(' – ')[1]}</time> : 'Present'}
+                </p>
+              </div>
+              {role.focus && <p class="mt-1 font-mono text-xs text-accent">{role.focus}</p>}
+              <ul class="mt-3 space-y-2 text-[0.95rem] text-muted">
+                {(compact ? role.bullets.slice(0, role.short ?? 3) : role.bullets).map((b) => (
+                  <li class="relative pl-4 before:absolute before:left-0 before:top-[0.7em] before:size-1.5 before:rounded-full before:bg-line-strong">{b}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </li>
+    ))
+  }
+</ol>

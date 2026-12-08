@@ -1,0 +1,89 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import PostCard from '../../components/PostCard.astro';
+import Icon from '../../components/Icon.astro';
+import { breadcrumbs, itemList, person } from '../../lib/jsonld';
+import { GUIDES, PAPERS } from '../../data/publications';
+
+const site = Astro.site!;
+const posts = (await getCollection('posts', ({ data }) => !data.draft)).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Writing', path: '/blog/' },
+];
+---
+
+<BaseLayout
+  title="Writing on DevOps, AWS and Kubernetes"
+  description="Articles by Joyanta Sarker Joy on GitOps with Argo CD, Blue/Green deployments on AWS Auto Scaling, AWS VPC networking and the lessons behind each build."
+  jsonLd={[
+    itemList(site, 'Writing by Joyanta Sarker Joy', '/blog/', posts.map((p) => ({ name: p.data.title, path: `/blog/${p.id}/` }))),
+    breadcrumbs(site, crumbs),
+    person(site),
+  ]}
+>
+  <section class="border-b border-line">
+    <div class="container-page py-14 sm:py-20">
+      <Breadcrumbs items={crumbs} />
+      <p class="eyebrow mt-8">Writing</p>
+      <h1 class="mt-3 max-w-3xl text-4xl font-extrabold tracking-tight text-ink sm:text-5xl">Notes from the build log</h1>
+      <p class="mt-5 max-w-2xl text-lg text-muted">
+        Long-form write-ups of real builds: what I set up, what broke, and how I proved it works. Each article links to the project it came from.
+      </p>
+      <a href="/rss.xml" class="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-accent hover:underline">
+        <Icon name="rss" size={16} /> Subscribe via RSS
+      </a>
+    </div>
+  </section>
+
+  <section class="container-page py-16" aria-labelledby="articles">
+    <h2 id="articles" class="sr-only">Articles</h2>
+    <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {posts.map((p) => <PostCard post={p} headingLevel="h3" />)}
+    </div>
+  </section>
+
+  <section class="border-t border-line bg-surface/50" aria-labelledby="research">
+    <div class="container-page grid gap-10 py-16 lg:grid-cols-2">
+      <div>
+        <h2 id="research" class="text-2xl font-bold tracking-tight text-ink">Research</h2>
+        <ul class="mt-6 space-y-4">
+          {
+            PAPERS.map((p) => (
+              <li class="rounded-2xl border border-line bg-surface p-6 shadow-card">
+                <p class="font-mono text-xs uppercase tracking-wider text-faint">
+                  {p.status} · {p.year}
+                </p>
+                <p class="mt-2 font-semibold text-ink">{p.title}</p>
+                <p class="mt-1 text-sm text-muted">{p.venue}</p>
+                <p class="mt-3 text-sm text-muted">{p.summary}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div>
+        <h2 class="text-2xl font-bold tracking-tight text-ink">Study guides</h2>
+        <p class="mt-2 text-muted">Plain-language guides I wrote while learning each topic.</p>
+        <ul class="mt-6 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
+          {
+            GUIDES.map((g) => (
+              <li class="flex items-start gap-3 p-5">
+                <Icon name="book" size={18} class="mt-0.5 shrink-0 text-accent" />
+                <div>
+                  <p class="font-semibold text-ink">{g.title}</p>
+                  <p class="mt-0.5 text-sm text-muted">
+                    {g.note}
+                    {g.pages && <span class="font-mono text-xs text-faint"> · {g.pages} pages</span>}
+                  </p>
+                </div>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

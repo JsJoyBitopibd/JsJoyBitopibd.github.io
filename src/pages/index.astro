@@ -1,0 +1,271 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import PipelineTerminal from '../components/PipelineTerminal.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import PostCard from '../components/PostCard.astro';
+import SkillGroups from '../components/SkillGroups.astro';
+import Timeline from '../components/Timeline.astro';
+import CopyEmail from '../components/CopyEmail.astro';
+import headshot from '../assets/headshot.jpg';
+import { SITE } from '../data/site';
+import { PAPERS, GUIDES } from '../data/publications';
+import { person, website } from '../lib/jsonld';
+
+const site = Astro.site!;
+const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort((a, b) => a.data.order - b.data.order);
+const featured = projects.filter((p) => p.data.featured).slice(0, 3);
+const posts = (await getCollection('posts', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .slice(0, 3);
+
+const stats = [
+  { value: '3+ yrs', label: 'building and shipping software, now running the infrastructure under it', href: '/about/' },
+  { value: '< 2 min', label: 'from git push to every server in an AWS Auto Scaling fleet', href: '/projects/aws-autoscaling-bluegreen-cicd/' },
+  { value: '≈ 1 s', label: 'Blue/Green rollback by switching the load balancer listener', href: '/projects/aws-autoscaling-bluegreen-cicd/' },
+  { value: '475', label: 'automated tests gate every release of a production RAG assistant', href: '/projects/bitopi-knowledge-assistant-rag/' },
+];
+---
+
+<BaseLayout isHome type="profile" jsonLd={[person(site), website(site)]}>
+  <!-- ============ HERO ============ -->
+  <section class="relative overflow-hidden border-b border-line" aria-labelledby="hero-title">
+    <div class="dot-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_30%_20%,black_20%,transparent_70%)]" aria-hidden="true"></div>
+    <div class="container-page relative grid items-center gap-12 py-14 sm:py-20 lg:grid-cols-[1.08fr_0.92fr] lg:gap-14 lg:py-24">
+      <div>
+        <div class="flex items-center gap-4">
+          <Image
+            src={headshot}
+            alt="Portrait of Joyanta Sarker Joy"
+            width={88}
+            height={88}
+            densities={[1, 2]}
+            loading="eager"
+            fetchpriority="high"
+            class="size-[72px] rounded-full border-2 border-accent bg-white object-cover shadow-card sm:size-[88px]"
+          />
+          <div>
+            <p class="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 font-mono text-xs text-muted shadow-sm">
+              <span class="size-2 rounded-full bg-ok [animation:pulse-dot_2.4s_ease-in-out_infinite]" aria-hidden="true"></span>
+              DevOps at {SITE.employer.name}
+            </p>
+            <p class="mt-2 flex items-center gap-1.5 font-mono text-xs text-faint">
+              <Icon name="map-pin" size={13} />
+              {SITE.location.label}
+            </p>
+          </div>
+        </div>
+
+        <p class="eyebrow mt-8">DevOps Engineer · AWS · Kubernetes · CI/CD</p>
+        <h1 id="hero-title" class="mt-3 text-[2.6rem] font-extrabold leading-[1.02] tracking-[-0.035em] text-ink sm:text-6xl lg:text-[4.1rem]">
+          Joyanta Sarker Joy
+        </h1>
+        <p class="mt-6 max-w-xl text-lg leading-relaxed text-muted sm:text-xl">
+          {SITE.tagline}
+        </p>
+        <p class="mt-4 max-w-xl text-[0.95rem] leading-relaxed text-muted">
+          <strong class="font-semibold text-ink">Joyanta Sarker Joy</strong> is a DevOps Engineer at Bitopi Group in Dhaka, Bangladesh, with three
+          years of software engineering in .NET Core, Next.js, Flutter and Python before moving to the platform underneath.
+        </p>
+
+        <div class="mt-8 flex flex-wrap items-center gap-3">
+          <a
+            href="/projects/"
+            class="group inline-flex items-center gap-2 rounded-xl bg-accent px-5 py-3 font-semibold text-accent-ink shadow-sm transition hover:brightness-110"
+          >
+            See my projects
+            <Icon name="arrow-right" size={18} class="transition-transform group-hover:translate-x-0.5" />
+          </a>
+          <a
+            href={SITE.cvPdf}
+            class="inline-flex items-center gap-2 rounded-xl border border-line-strong bg-surface px-5 py-3 font-semibold text-ink transition hover:border-accent"
+            download
+          >
+            <Icon name="download" size={18} />
+            Download CV
+          </a>
+        </div>
+
+        <ul class="mt-8 flex flex-wrap items-center gap-2" aria-label="Profiles">
+          <li>
+            <a href={SITE.socials.github} rel="me noopener" target="_blank" class="chip !px-3 !py-1.5 hover:border-accent">
+              <Icon name="github" size={14} /> GitHub
+            </a>
+          </li>
+          <li>
+            <a href={SITE.socials.linkedin} rel="me noopener" target="_blank" class="chip !px-3 !py-1.5 hover:border-accent">
+              <Icon name="linkedin" size={14} /> LinkedIn
+            </a>
+          </li>
+          <li>
+            <a href={SITE.socials.dockerhub} rel="me noopener" target="_blank" class="chip !px-3 !py-1.5 hover:border-accent">
+              <Icon name="docker" size={14} /> Docker Hub
+            </a>
+          </li>
+          <li>
+            <a href={`mailto:${SITE.email}`} class="chip !px-3 !py-1.5 hover:border-accent">
+              <Icon name="mail" size={14} /> Email
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <PipelineTerminal />
+    </div>
+
+    <!-- proof strip -->
+    <div class="container-page relative pb-14 sm:pb-20">
+      <h2 class="sr-only">At a glance</h2>
+      <ul class="grid grid-cols-2 overflow-hidden rounded-2xl border border-line bg-line [gap:1px] lg:grid-cols-4">
+        {
+          stats.map((s) => (
+            <li class="bg-surface">
+              <a href={s.href} class="group block h-full p-4 transition-colors hover:bg-surface-2 sm:p-6">
+                <p class="font-mono text-2xl font-bold tracking-tight text-accent sm:text-3xl">{s.value}</p>
+                <p class="mt-2 text-[0.8rem] leading-snug text-muted group-hover:text-ink sm:text-sm">{s.label}</p>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ PROJECTS ============ -->
+  <section class="container-page py-20 sm:py-24" aria-labelledby="work-title">
+    <SectionHeading
+      id="work-title"
+      eyebrow="01 / Selected work"
+      title="Infrastructure I have built and proved"
+      description="Production work at Bitopi Group and hands-on projects from Ostad's Mastering DevOps program. Each one is documented end to end with diagrams and evidence."
+      link={{ href: '/projects/', label: `All ${projects.length} projects` }}
+    />
+    <div class="grid gap-6 lg:grid-cols-2">
+      {featured[0] && (
+        <div class="lg:col-span-2">
+          <ProjectCard project={featured[0]} wide />
+        </div>
+      )}
+      {featured.slice(1).map((p) => <ProjectCard project={p} />)}
+    </div>
+  </section>
+
+  <!-- ============ SKILLS ============ -->
+  <section class="border-y border-line bg-surface/50" aria-labelledby="skills-title">
+    <div class="container-page py-20 sm:py-24">
+      <SectionHeading
+        id="skills-title"
+        eyebrow="02 / Toolbox"
+        title="What I work with"
+        description="The tools I use day to day, grouped the way a platform is built: network and compute, code that describes it, the pipeline that ships to it, and the signals that say it is healthy."
+      />
+      <SkillGroups />
+    </div>
+  </section>
+
+  <!-- ============ EXPERIENCE ============ -->
+  <section class="container-page py-20 sm:py-24" aria-labelledby="exp-title">
+    <div class="grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
+      <div class="lg:sticky lg:top-24 lg:self-start">
+        <SectionHeading
+          id="exp-title"
+          eyebrow="03 / Experience"
+          title="From app developer to the platform underneath"
+          description="I started out shipping Flutter, .NET Core and Next.js apps. Today I design and automate the AWS and on-premise infrastructure those apps run on."
+        />
+        <div class="-mt-4 flex flex-wrap gap-3">
+          <a href="/cv/" class="inline-flex items-center gap-2 font-semibold text-accent hover:underline">
+            Full CV <Icon name="arrow-right" size={16} />
+          </a>
+          <a href={SITE.cvPdf} download class="inline-flex items-center gap-2 font-semibold text-muted hover:text-ink">
+            <Icon name="download" size={16} /> PDF
+          </a>
+        </div>
+      </div>
+      <Timeline compact />
+    </div>
+  </section>
+
+  <!-- ============ WRITING ============ -->
+  <section class="border-y border-line bg-surface/50" aria-labelledby="writing-title">
+    <div class="container-page py-20 sm:py-24">
+      <SectionHeading
+        id="writing-title"
+        eyebrow="04 / Writing & research"
+        title="Notes from the build log"
+        description="Long-form write-ups of what I built, what broke, and how I fixed it."
+        link={{ href: '/blog/', label: 'All writing' }}
+      />
+      {
+        posts.length > 0 && (
+          <div class="grid gap-6 md:grid-cols-3">
+            {posts.map((p) => (
+              <PostCard post={p} />
+            ))}
+          </div>
+        )
+      }
+      <div class="mt-10 grid gap-6 lg:grid-cols-2">
+        <div class="rounded-2xl border border-line bg-surface p-6 shadow-card">
+          <p class="eyebrow flex items-center gap-2"><Icon name="file-text" size={14} /> Research</p>
+          {
+            PAPERS.map((p) => (
+              <div class="mt-3">
+                <h3 class="font-semibold leading-snug text-ink">{p.title}</h3>
+                <p class="mt-2 text-sm text-muted">{p.summary}</p>
+                <p class="mt-3 font-mono text-xs text-faint">
+                  {p.status} · {p.year}
+                </p>
+              </div>
+            ))
+          }
+        </div>
+        <div class="rounded-2xl border border-line bg-surface p-6 shadow-card">
+          <p class="eyebrow flex items-center gap-2"><Icon name="book" size={14} /> Study guides I wrote</p>
+          <ul class="mt-3 divide-y divide-line">
+            {
+              GUIDES.map((g) => (
+                <li class="flex items-baseline justify-between gap-4 py-2.5">
+                  <span class="font-semibold text-ink">{g.title}</span>
+                  <span class="shrink-0 font-mono text-xs text-faint">{g.pages ? `${g.pages} pages · ` : ''}{g.year}</span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CONTACT ============ -->
+  <section class="container-page py-20 sm:py-24" aria-labelledby="contact-title">
+    <div class="relative overflow-hidden rounded-3xl border border-line bg-surface p-8 shadow-card sm:p-12">
+      <div class="dot-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_100%_0%,black,transparent_60%)]" aria-hidden="true"></div>
+      <div class="relative max-w-2xl">
+        <p class="eyebrow">05 / Contact</p>
+        <h2 id="contact-title" class="mt-3 text-3xl font-bold tracking-tight text-ink sm:text-4xl">Let's build something that deploys itself.</h2>
+        <p class="mt-4 text-muted">
+          Happy to talk about DevOps, platform and cloud engineering work, infrastructure as code, Kubernetes and CI/CD. Email is the fastest
+          way to reach me.
+        </p>
+        <div class="mt-8">
+          <CopyEmail />
+        </div>
+        <p class="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+          <a href={SITE.socials.linkedin} rel="me noopener" target="_blank" class="inline-flex items-center gap-1.5 font-semibold text-muted hover:text-ink"
+            ><Icon name="linkedin" size={15} /> LinkedIn</a
+          >
+          <a href={SITE.socials.github} rel="me noopener" target="_blank" class="inline-flex items-center gap-1.5 font-semibold text-muted hover:text-ink"
+            ><Icon name="github" size={15} /> GitHub</a
+          >
+          <a href={SITE.socials.dockerhub} rel="me noopener" target="_blank" class="inline-flex items-center gap-1.5 font-semibold text-muted hover:text-ink"
+            ><Icon name="docker" size={15} /> Docker Hub</a
+          >
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,48 @@
+---
+import Icon from './Icon.astro';
+import { SITE } from '../data/site';
+---
+
+<div class="flex flex-wrap items-center gap-3">
+  <a
+    href={`mailto:${SITE.email}`}
+    class="inline-flex items-center gap-2 rounded-xl bg-accent px-5 py-3 font-semibold text-accent-ink shadow-sm transition hover:brightness-110"
+  >
+    <Icon name="mail" size={18} />
+    Email me
+  </a>
+  <button
+    type="button"
+    data-copy-email={SITE.email}
+    class="inline-flex items-center gap-2 rounded-xl border border-line-strong bg-surface px-4 py-3 font-mono text-sm text-ink transition hover:border-accent"
+  >
+    <Icon name="copy" size={16} class="copy-icon" />
+    <Icon name="check" size={16} class="check-icon hidden text-ok" />
+    <span class="copy-label">{SITE.email}</span>
+  </button>
+  <span class="sr-only" role="status" aria-live="polite" data-copy-status></span>
+</div>
+
+<script is:inline>
+  (() => {
+    document.querySelectorAll('[data-copy-email]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const email = btn.getAttribute('data-copy-email');
+        const status = btn.parentElement.querySelector('[data-copy-status]');
+        try {
+          await navigator.clipboard.writeText(email);
+          btn.querySelector('.copy-icon').classList.add('hidden');
+          btn.querySelector('.check-icon').classList.remove('hidden');
+          status.textContent = 'Email address copied';
+          setTimeout(() => {
+            btn.querySelector('.copy-icon').classList.remove('hidden');
+            btn.querySelector('.check-icon').classList.add('hidden');
+            status.textContent = '';
+          }, 2000);
+        } catch (e) {
+          window.location.href = 'mailto:' + email;
+        }
+      });
+    });
+  })();
+</script>

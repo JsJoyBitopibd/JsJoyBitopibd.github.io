@@ -1,0 +1,58 @@
+# build output
+dist/
+.astro/
+
+# dependencies
+node_modules/
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.log
+
+# environment / secrets (never commit)
+.env
+.env.*
+*.pem
+*.ppk
+*.key
+*.p12
+*.pfx
+id_rsa*
+*accessKeys*.csv
+*.csv
+*credentials*
+*PAT*.txt
+*.tfstate
+*.tfstate.*
+*.tfvars
+
+# raw, unredacted inputs and scratch
+_raw/
+_private/
+_new-files/
+scratch/
+*.check*.png
+lighthouse/
+lh-*.html
+
+# office docs and PDFs (only the public CV is allowed)
+*.docx
+*.pdf
+!public/cv/*.pdf
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# local Claude Code config
+.claude/
+
+# Python
+__pycache__/
+*.pyc

@@ -1,0 +1,123 @@
+---
+/**
+ * Hero motif: the capstone's real pipeline replayed as a CI log.
+ * Pure CSS: each line appears in sequence, flips from "running" to "passed".
+ * With prefers-reduced-motion the final state shows immediately.
+ */
+const steps = [
+  { job: 'test-backend', note: 'Django · Postgres · Redis' },
+  { job: 'test-frontend', note: 'React build' },
+  { job: 'sonar-quality-gate', note: 'gate passed' },
+  { job: 'build-and-push', note: 'images → Docker Hub' },
+  { job: 'update-gitops', note: 'kustomize image tag' },
+  { job: 'argocd-sync', note: 'Synced · Healthy' },
+  { job: 'rollout', note: 'all pods Ready' },
+];
+---
+
+<figure class="pipeline relative" aria-label="Animated CI/CD log: git push, tests, SonarQube quality gate, image build, GitOps update, Argo CD sync, pods ready">
+  <div class="overflow-hidden rounded-2xl border border-line bg-[#0b1120] shadow-card ring-1 ring-black/5 dark:bg-[#070b16]">
+    <div class="flex items-center gap-2 border-b border-white/10 px-4 py-3">
+      <span class="size-3 rounded-full bg-[#f87171]/90"></span>
+      <span class="size-3 rounded-full bg-[#fbbf24]/90"></span>
+      <span class="size-3 rounded-full bg-[#4ade80]/90"></span>
+      <span class="ml-3 truncate font-mono text-xs text-slate-400">result-app · ci.yml → argo cd</span>
+    </div>
+    <div class="space-y-2 px-4 py-5 font-mono text-[0.78rem] leading-relaxed text-slate-300 sm:px-5 sm:text-[0.82rem]" aria-hidden="true">
+      <p class="line" style="--i:0">
+        <span class="text-[#2dd4bf]">~/3-tire-app</span>{' '}<span class="text-slate-400">on</span>{' '}<span class="text-[#a78bfa]">main</span>
+      </p>
+      <p class="line" style="--i:0.6"><span class="text-slate-400">$</span> git push origin main</p>
+      {
+        steps.map((s, i) => (
+          <p class="line step grid grid-cols-[1.1rem_1fr_auto] items-center gap-2" style={`--i:${1.4 + i * 0.75}`}>
+            <span class="relative grid size-4 place-items-center">
+              <span class="spin absolute size-3 rounded-full border-2 border-[#fbbf24] border-t-transparent" />
+              <svg class="tick absolute size-4 text-[#4ade80]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
+            </span>
+            <span class="truncate text-slate-100">{s.job}</span>
+            <span class="relative text-right">
+              <span class="run absolute right-0 text-[#fbbf24]">running</span>
+              <span class="done text-slate-400">{s.note}</span>
+            </span>
+          </p>
+        ))
+      }
+      <p class="line pt-2 text-slate-400" style={`--i:${1.4 + steps.length * 0.75 + 0.2}`}>
+        <span class="text-[#4ade80]">✓</span> push → running pods in ~5 min
+        <span class="cursor ml-1 inline-block h-4 w-2 translate-y-0.5 bg-[#2dd4bf]"></span>
+      </p>
+    </div>
+  </div>
+  <figcaption class="mt-3 text-center font-mono text-xs text-faint">
+    The real pipeline from my <a href="/projects/gitops-kubernetes-cicd-capstone/" class="underline decoration-line-strong underline-offset-2 hover:text-accent">GitOps capstone</a>
+  </figcaption>
+</figure>
+
+<style>
+  .line {
+    opacity: 0;
+    animation: rise 0.35s ease-out forwards;
+    animation-delay: calc(var(--i) * 1s);
+  }
+  .step .spin {
+    animation: spin 0.8s linear infinite, hide 0s forwards;
+    animation-delay: 0s, calc(var(--i) * 1s + 0.6s);
+  }
+  .step .tick {
+    opacity: 0;
+    transform: scale(0.6);
+    animation: pop 0.25s ease-out forwards;
+    animation-delay: calc(var(--i) * 1s + 0.6s);
+  }
+  .step .run {
+    animation: hide 0s forwards;
+    animation-delay: calc(var(--i) * 1s + 0.6s);
+  }
+  .step .done {
+    opacity: 0;
+    animation: show 0.2s ease-out forwards;
+    animation-delay: calc(var(--i) * 1s + 0.6s);
+  }
+  .cursor {
+    animation: blink 1.1s steps(1) infinite;
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes hide {
+    to {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+  @keyframes show {
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes pop {
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .line,
+    .step .tick,
+    .step .done {
+      opacity: 1;
+      transform: none;
+      animation: none;
+    }
+    .step .spin,
+    .step .run {
+      display: none;
+    }
+    .cursor {
+      animation: none;
+    }
+  }
+</style>

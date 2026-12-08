@@ -1,0 +1,179 @@
+---
+import { existsSync } from 'node:fs';
+import { Image, getImage } from 'astro:assets';
+import { getCollection, getEntry, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Icon from '../../components/Icon.astro';
+import PostCard from '../../components/PostCard.astro';
+import { SITE } from '../../data/site';
+import { formatDate, readingTime, KIND_LABEL } from '../../lib/utils';
+import { blogPosting, breadcrumbs, person } from '../../lib/jsonld';
+import headshot from '../../assets/headshot.jpg';
+
+export async function getStaticPaths() {
+  const posts = (await getCollection('posts', ({ data }) => !data.draft)).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+  return posts.map((post) => ({
+    params: { id: post.id },
+    props: { post, others: posts.filter((p) => p.id !== post.id).slice(0, 2) },
+  }));
+}
+
+interface Props {
+  post: CollectionEntry<'posts'>;
+  others: CollectionEntry<'posts'>[];
+}
+
+const { post, others } = Astro.props;
+const { data } = post;
+const { Content } = await render(post);
+const site = Astro.site!;
+const path = `/blog/${post.id}/`;
+
+// Branded card from scripts/og_cards.py when it exists, otherwise the cover resized, otherwise the site default.
+const card = `/og/blog/${post.id}.jpg`;
+const fallback = !existsSync(`public${card}`) && data.cover ? await getImage({ src: data.cover, width: 1200, format: 'jpeg', quality: 82 }) : null;
+const ogPath = existsSync(`public${card}`) ? card : fallback ? fallback.src : SITE.ogImage;
+const ogUrl = new URL(ogPath, site).href;
+const ogSize = fallback ? { w: Number(fallback.attributes.width), h: Number(fallback.attributes.height) } : { w: 1200, h: 630 };
+
+const project = data.relatedProject ? await getEntry('projects', data.relatedProject) : undefined;
+
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Writing', path: '/blog/' },
+  { name: data.title, path },
+];
+---
+
+<BaseLayout
+  title={data.title}
+  description={data.description}
+  type="article"
+  image={ogUrl}
+  imageAlt={fallback ? (data.coverAlt ?? data.title) : `${data.title}: an article by Joyanta Sarker Joy`}
+  imageWidth={ogSize.w}
+  imageHeight={ogSize.h}
+  publishedTime={data.pubDate}
+  modifiedTime={data.updatedDate ?? data.pubDate}
+  tags={data.tags}
+  jsonLd={[
+    blogPosting(site, {
+      path,
+      title: data.title,
+      description: data.description,
+      published: data.pubDate,
+      modified: data.updatedDate,
+      image: ogUrl,
+      tags: data.tags,
+    }),
+    breadcrumbs(site, crumbs),
+    person(site),
+  ]}
+>
+  <article>
+    <header class="border-b border-line">
+      <div class="container-page py-12 sm:py-16"><div class="mx-auto max-w-[52rem]">
+        <Breadcrumbs items={crumbs} />
+        <ul class="mt-8 flex flex-wrap gap-1.5" aria-label="Tags">
+          {data.tags.map((t) => <li class="chip">#{t}</li>)}
+        </ul>
+        <h1 class="mt-4 text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-[2.6rem]">{data.title}</h1>
+        <p class="mt-5 text-lg text-muted sm:text-xl">{data.description}</p>
+        <div class="mt-8 flex items-center gap-3">
+          <Image src={headshot} alt="" width={44} height={44} class="size-11 rounded-full border border-line object-cover" />
+          <div class="text-sm">
+            <a href="/about/" rel="author" class="font-semibold text-ink hover:text-accent">{SITE.name}</a>
+            <p class="font-mono text-xs text-faint">
+              <time datetime={data.pubDate.toISOString()}>{formatDate(data.pubDate)}</time>
+              {
+                data.updatedDate && (
+                  <span>
+                    {' '}
+                    · updated <time datetime={data.updatedDate.toISOString()}>{formatDate(data.updatedDate)}</time>
+                  </span>
+                )
+              }
+              <span> · {readingTime(post.body)}</span>
+            </p>
+          </div>
+        </div>
+      </div></div>
+    </header>
+
+    <div class="container-page py-12"><div class="mx-auto max-w-[52rem]">
+      {
+        data.cover && (
+          <figure class="mb-12 overflow-hidden rounded-2xl border border-line bg-surface-2 p-3 shadow-card">
+            <div class="overflow-hidden rounded-xl border border-line bg-white">
+              <Image
+                src={data.cover}
+                alt={data.coverAlt ?? ''}
+                widths={[640, 960, 1280]}
+                sizes="(min-width: 896px) 830px, 100vw"
+                loading="eager"
+                fetchpriority="high"
+                class="h-auto w-full"
+              />
+            </div>
+          </figure>
+        )
+      }
+
+      <div class="prose prose-site max-w-none prose-headings:tracking-tight prose-img:rounded-xl prose-img:border prose-img:border-line prose-img:bg-white prose-img:p-2">
+        <Content />
+      </div>
+
+      {
+        project && (
+          <aside class="mt-14 rounded-2xl border border-accent/30 bg-accent-soft/40 p-6 sm:p-8" aria-labelledby="project-link">
+            <p class="eyebrow">The project behind this post</p>
+            <h2 id="project-link" class="mt-2 text-xl font-bold tracking-tight text-ink">
+              <a href={`/projects/${project.id}/`} class="hover:text-accent">
+                {project.data.title}
+              </a>
+            </h2>
+            <p class="mt-2 text-muted">{project.data.summary}</p>
+            <p class="mt-4 flex flex-wrap items-center gap-3 text-sm">
+              <span class="rounded-full border border-accent/30 bg-surface px-2.5 py-0.5 font-mono text-[0.7rem] font-semibold uppercase tracking-wider text-accent">
+                {KIND_LABEL[project.data.kind]}
+              </span>
+              <a href={`/projects/${project.id}/`} class="inline-flex items-center gap-1.5 font-semibold text-accent hover:underline">
+                Architecture, evidence and results <Icon name="arrow-right" size={15} />
+              </a>
+            </p>
+          </aside>
+        )
+      }
+
+      <section class="mt-14 flex flex-col gap-5 rounded-2xl border border-line bg-surface p-6 shadow-card sm:flex-row sm:items-center" aria-label="About the author">
+        <Image src={headshot} alt="Joyanta Sarker Joy" width={72} height={72} class="size-18 shrink-0 rounded-full border border-line object-cover" />
+        <div>
+          <p class="font-semibold text-ink">Written by {SITE.name}</p>
+          <p class="mt-1 text-sm text-muted">
+            DevOps Engineer at Bitopi Group in Dhaka, working on AWS, Terraform, Docker, Kubernetes and CI/CD.
+            <a href="/about/" class="font-semibold text-accent hover:underline">More about me</a> or <a
+              href={`mailto:${SITE.email}`}
+              class="font-semibold text-accent hover:underline">email me</a
+            >.
+          </p>
+        </div>
+      </section>
+
+      {
+        others.length > 0 && (
+          <section class="mt-16" aria-labelledby="more-posts">
+            <h2 id="more-posts" class="text-2xl font-bold tracking-tight text-ink">
+              Keep reading
+            </h2>
+            <div class="mt-6 grid gap-6 md:grid-cols-2">
+              {others.map((p) => (
+                <PostCard post={p} />
+              ))}
+            </div>
+          </section>
+        )
+      }
+    </div></div>
+  </article>
+</BaseLayout>

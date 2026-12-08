@@ -1,0 +1,28 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Icon from './Icon.astro';
+import { formatDate, readingTime } from '../lib/utils';
+
+interface Props {
+  post: CollectionEntry<'posts'>;
+  headingLevel?: 'h2' | 'h3';
+}
+const { post, headingLevel: H = 'h3' } = Astro.props;
+const { data, id } = post;
+---
+
+<article class="group relative flex h-full flex-col rounded-2xl border border-line bg-surface p-6 shadow-card transition duration-200 hover:-translate-y-0.5 hover:border-accent/60">
+  <p class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-faint">
+    <time datetime={data.pubDate.toISOString()}>{formatDate(data.pubDate)}</time>
+    <span aria-hidden="true">·</span>
+    <span>{readingTime(post.body)}</span>
+  </p>
+  <H class="mt-3 text-lg font-bold leading-snug tracking-tight text-ink">
+    <a href={`/blog/${id}/`} class="after:absolute after:inset-0 focus-visible:outline-none">{data.title}</a>
+  </H>
+  <p class="mt-3 text-[0.95rem] text-muted">{data.description}</p>
+  <ul class="mt-auto flex flex-wrap gap-1.5 pt-5" aria-label="Tags">
+    {data.tags.slice(0, 4).map((t) => <li class="chip">#{t}</li>)}
+  </ul>
+  <Icon name="arrow-up-right" size={18} class="absolute right-5 top-5 text-faint transition group-hover:text-accent" />
+</article>

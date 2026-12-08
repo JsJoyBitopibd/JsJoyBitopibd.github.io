@@ -1,0 +1,95 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Icon from '../../components/Icon.astro';
+import { breadcrumbs, itemList, person } from '../../lib/jsonld';
+
+const site = Astro.site!;
+const all = (await getCollection('projects', ({ data }) => !data.draft)).sort((a, b) => a.data.order - b.data.order);
+const work = all.filter((p) => p.data.kind === 'work');
+const course = all.filter((p) => p.data.kind !== 'work');
+
+const labs = [
+  { name: 'Terraform: EC2 and S3 with the full init, plan, apply, destroy lifecycle', module: 'Module 8', stack: 'Terraform · AWS provider' },
+  { name: 'GitHub Actions self-hosted runner deploying a Node.js app with PM2, gated by tests', module: 'Module 5', stack: 'GitHub Actions · PM2 · EC2', href: 'https://github.com/JsJoyBitopibd/OSTAD-Assignment-module-3' },
+  { name: 'NetData monitoring with parent–child streaming to one central dashboard', module: 'Module 6', stack: 'NetData · EC2' },
+  { name: 'Exposing a local Express app through an ngrok tunnel', module: 'Module 2', stack: 'ngrok · Node.js' },
+  { name: 'Git and GitHub workflow: branches, pull requests and merges', module: 'Module 1', stack: 'Git · GitHub', href: 'https://github.com/JsJoyBitopibd/Module1AssignmentJoy' },
+];
+
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Projects', path: '/projects/' },
+];
+---
+
+<BaseLayout
+  title="DevOps Projects"
+  description="DevOps and cloud projects by Joyanta Sarker Joy: AWS Auto Scaling with Blue/Green CI/CD, GitOps on Kubernetes with Argo CD, Terraform-built clusters, observability, RAG and ERP systems."
+  jsonLd={[
+    itemList(site, 'DevOps projects by Joyanta Sarker Joy', '/projects/', all.map((p) => ({ name: p.data.title, path: `/projects/${p.id}/` }))),
+    breadcrumbs(site, crumbs),
+    person(site),
+  ]}
+>
+  <section class="border-b border-line">
+    <div class="container-page py-14 sm:py-20">
+      <Breadcrumbs items={crumbs} />
+      <p class="eyebrow mt-8">Projects</p>
+      <h1 class="mt-3 max-w-3xl text-4xl font-extrabold tracking-tight text-ink sm:text-5xl">Things I have built, shipped and proved</h1>
+      <p class="mt-5 max-w-2xl text-lg text-muted">
+        Production systems from my work at Bitopi Group, and hands-on DevOps projects from Ostad's Mastering DevOps program. Every project is labelled
+        with where it came from.
+      </p>
+      <p class="mt-6 flex flex-wrap gap-2 font-mono text-xs">
+        <a href="#work" class="chip hover:border-accent">At Bitopi Group · {work.length}</a>
+        <a href="#course" class="chip hover:border-accent">Capstone & course projects · {course.length}</a>
+        <a href="#labs" class="chip hover:border-accent">Smaller labs · {labs.length}</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="container-page py-16" aria-labelledby="work">
+    <h2 id="work" class="text-2xl font-bold tracking-tight text-ink sm:text-3xl">At Bitopi Group</h2>
+    <p class="mt-2 max-w-2xl text-muted">Real systems built and run for a 10,000+ employee manufacturing group. Some of the infrastructure work is also written up as course assignments.</p>
+    <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {work.map((p) => <ProjectCard project={p} />)}
+    </div>
+  </section>
+
+  <section class="border-y border-line bg-surface/50" aria-labelledby="course">
+    <div class="container-page py-16">
+      <h2 id="course" class="text-2xl font-bold tracking-tight text-ink sm:text-3xl">Capstone & course projects</h2>
+      <p class="mt-2 max-w-2xl text-muted">Built in my own AWS account for Ostad's Mastering DevOps program (Batch 13), each verified end to end and documented with diagrams.</p>
+      <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {course.map((p) => <ProjectCard project={p} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="container-page py-16" aria-labelledby="labs">
+    <h2 id="labs" class="text-2xl font-bold tracking-tight text-ink sm:text-3xl">Smaller labs</h2>
+    <p class="mt-2 max-w-2xl text-muted">Shorter exercises from the same program, each with a written report.</p>
+    <ul class="mt-8 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
+      {
+        labs.map((l) => (
+          <li class="flex flex-col gap-2 p-5 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+            <div>
+              <p class="font-semibold text-ink">{l.name}</p>
+              <p class="mt-1 font-mono text-xs text-faint">
+                Ostad Mastering DevOps · {l.module} · {l.stack}
+              </p>
+            </div>
+            {l.href && (
+              <a href={l.href} rel="noopener" target="_blank" class="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-accent hover:underline">
+                <Icon name="github" size={15} /> Repository
+              </a>
+            )}
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</BaseLayout>

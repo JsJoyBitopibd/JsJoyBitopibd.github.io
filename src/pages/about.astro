@@ -1,0 +1,257 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Icon from '../components/Icon.astro';
+import CopyEmail from '../components/CopyEmail.astro';
+import Timeline from '../components/Timeline.astro';
+import SkillGroups from '../components/SkillGroups.astro';
+import { SITE } from '../data/site';
+import { EDUCATION, LANGUAGES, TRAINING } from '../data/experience';
+import { GUIDES, PAPERS } from '../data/publications';
+import { breadcrumbs, person, profilePage } from '../lib/jsonld';
+import headshot from '../assets/headshot.jpg';
+
+const site = Astro.site!;
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'About', path: '/about/' },
+];
+
+const principles = [
+  {
+    icon: 'terminal',
+    title: 'If it is manual, it is not done',
+    text: 'Servers configure themselves from user data, clusters come up from one terraform apply, and releases move through pipelines, not SSH sessions.',
+  },
+  {
+    icon: 'check',
+    title: 'Prove it, then write it down',
+    text: 'Every build ends with evidence: a failed gate that blocked a bad commit, a rollback timed to the second, a fleet that healed itself. Then a write-up anyone can follow.',
+  },
+  {
+    icon: 'shield',
+    title: 'Least privilege by default',
+    text: 'CI with no cluster credentials, servers with no AWS keys, app servers with no public IP, and read-only database logins for anything an AI can query.',
+  },
+  {
+    icon: 'activity',
+    title: 'Monitor what matters',
+    text: 'Metrics, logs and alerts are part of the build, not an afterthought: Prometheus, Grafana, Loki, Zabbix, and health checks that decide traffic.',
+  },
+] as const;
+---
+
+<BaseLayout
+  title="About"
+  description="About Joyanta Sarker Joy: DevOps Engineer at Bitopi Group in Dhaka, Bangladesh. Background in software engineering, B.Sc. in CSE from Daffodil International University."
+  type="profile"
+  jsonLd={[profilePage(site, '/about/'), person(site), breadcrumbs(site, crumbs)]}
+>
+  <section class="dot-grid border-b border-line">
+    <div class="container-page grid gap-10 py-14 sm:py-20 lg:grid-cols-[1fr_280px] lg:items-start">
+      <div>
+        <Breadcrumbs items={crumbs} />
+        <p class="eyebrow mt-8">About</p>
+        <h1 class="mt-3 text-4xl font-extrabold tracking-tight text-ink sm:text-5xl">About Joyanta Sarker Joy</h1>
+        <div class="mt-6 max-w-2xl space-y-4 text-lg text-muted">
+          <p>
+            I'm <strong class="text-ink">Joyanta Sarker Joy</strong>, a DevOps Engineer at Bitopi Group in Dhaka, Bangladesh. I design and run the
+            infrastructure under the company's software: AWS networks and Auto Scaling fleets, Terraform modules, Docker and Kubernetes workloads, the
+            CI/CD pipelines that ship to them, and the monitoring that tells us when something is wrong.
+          </p>
+          <p>
+            I came to DevOps from the application side. I spent three years building software: Flutter apps at 1000FiX, .NET Core and Next.js
+            products at Goinnovior, then the BIS ERP, the VistaQ quality system and an AI knowledge assistant at Bitopi. Shipping those systems meant
+            owning their servers, reverse proxies and release scripts, and that work is now the focus of my role.
+          </p>
+          <p>
+            Through Ostad's Mastering DevOps program (Batch 13) I built and documented a project for every module, ending with a GitOps capstone: a
+            git push that is tested, scanned, published and deployed to Kubernetes by Argo CD in about five minutes.
+          </p>
+        </div>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a
+            href="/projects/"
+            class="inline-flex items-center gap-2 rounded-xl bg-accent px-5 py-3 text-sm font-semibold text-accent-ink shadow-card transition hover:opacity-90"
+          >
+            See my projects <Icon name="arrow-right" size={16} />
+          </a>
+          <a
+            href="/cv/"
+            class="inline-flex items-center gap-2 rounded-xl border border-line-strong bg-surface px-5 py-3 text-sm font-semibold text-ink transition hover:border-accent"
+          >
+            <Icon name="file-text" size={16} /> Read my CV
+          </a>
+        </div>
+      </div>
+      <figure class="mx-auto w-full max-w-[280px] lg:mt-20">
+        <div class="overflow-hidden rounded-3xl border border-line bg-surface p-2 shadow-card">
+          <Image
+            src={headshot}
+            alt="Portrait of Joyanta Sarker Joy"
+            widths={[280, 450]}
+            sizes="280px"
+            loading="eager"
+            fetchpriority="high"
+            class="aspect-square w-full rounded-2xl object-cover"
+          />
+        </div>
+        <figcaption class="mt-4 space-y-1.5 text-sm text-muted">
+          <span class="flex items-center gap-2"><Icon name="briefcase" size={15} class="text-accent" /> DevOps Engineer, Bitopi Group</span>
+          <span class="flex items-center gap-2"><Icon name="map-pin" size={15} class="text-accent" /> {SITE.location.label}</span>
+          <span class="flex items-center gap-2"><Icon name="graduation" size={15} class="text-accent" /> B.Sc. CSE, Daffodil International University</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="container-page py-16" aria-labelledby="how-i-work">
+    <p class="eyebrow">How I work</p>
+    <h2 id="how-i-work" class="mt-3 text-3xl font-bold tracking-tight text-ink">Four habits behind every build</h2>
+    <ul class="mt-8 grid gap-6 sm:grid-cols-2">
+      {
+        principles.map((p) => (
+          <li class="rounded-2xl border border-line bg-surface p-6 shadow-card">
+            <span class="grid size-10 place-items-center rounded-xl bg-accent-soft text-accent">
+              <Icon name={p.icon} size={20} />
+            </span>
+            <h3 class="mt-4 text-lg font-bold text-ink">{p.title}</h3>
+            <p class="mt-2 text-muted">{p.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="border-y border-line bg-surface/50" aria-labelledby="toolbox">
+    <div class="container-page py-16">
+      <p class="eyebrow">Toolbox</p>
+      <h2 id="toolbox" class="mt-3 text-3xl font-bold tracking-tight text-ink">What I work with</h2>
+      <div class="mt-8">
+        <SkillGroups />
+      </div>
+    </div>
+  </section>
+
+  <section class="container-page grid gap-12 py-16 lg:grid-cols-[280px_1fr]" aria-labelledby="experience">
+    <div>
+      <p class="eyebrow">Experience</p>
+      <h2 id="experience" class="mt-3 text-3xl font-bold tracking-tight text-ink">Where I've worked</h2>
+      <a href="/cv/" class="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-accent hover:underline">
+        Full CV <Icon name="arrow-right" size={15} />
+      </a>
+    </div>
+    <Timeline />
+  </section>
+
+  <section class="border-t border-line bg-surface/50" aria-labelledby="education">
+    <div class="container-page grid gap-12 py-16 lg:grid-cols-2">
+      <div>
+        <p class="eyebrow">Education</p>
+        <h2 id="education" class="mt-3 text-3xl font-bold tracking-tight text-ink">Education & training</h2>
+        <ul class="mt-8 space-y-4">
+          {
+            EDUCATION.map((e) => (
+              <li class="rounded-2xl border border-line bg-surface p-5">
+                <div class="flex flex-wrap items-baseline justify-between gap-2">
+                  <p class="font-semibold text-ink">{e.degree}</p>
+                  <p class="font-mono text-xs text-faint">{e.period}</p>
+                </div>
+                <p class="mt-1 text-sm text-muted">
+                  {e.school} · <span class="font-medium text-ink">{e.result}</span>
+                </p>
+                {e.note && <p class="mt-2 text-sm text-muted">{e.note}</p>}
+              </li>
+            ))
+          }
+        </ul>
+        <ul class="mt-6 space-y-3">
+          {
+            TRAINING.map((t) => (
+              <li class="flex gap-3 text-sm">
+                <Icon name="sparkles" size={16} class="mt-0.5 shrink-0 text-accent" />
+                <span class="text-muted">
+                  <span class="font-semibold text-ink">{t.name}</span>, {t.org}
+                  {t.period && <span class="font-mono text-xs text-faint"> · {t.period}</span>}
+                  {t.note && <span class="mt-1 block">{t.note}</span>}
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+      <div class="space-y-12">
+        <div>
+          <p class="eyebrow">Research</p>
+          <h2 class="mt-3 text-3xl font-bold tracking-tight text-ink">Research & writing</h2>
+          <ul class="mt-8 space-y-4">
+            {
+              PAPERS.map((p) => (
+                <li class="rounded-2xl border border-line bg-surface p-5">
+                  <p class="font-mono text-xs uppercase tracking-wider text-faint">
+                    {p.status} · {p.year}
+                  </p>
+                  <p class="mt-2 font-semibold text-ink">{p.title}</p>
+                  <p class="mt-1 text-sm text-muted">{p.venue}</p>
+                </li>
+              ))
+            }
+          </ul>
+          <ul class="mt-4 grid gap-3 sm:grid-cols-2">
+            {
+              GUIDES.map((g) => (
+                <li class="flex items-start gap-2.5 rounded-xl border border-line bg-surface p-4 text-sm">
+                  <Icon name="book" size={16} class="mt-0.5 shrink-0 text-accent" />
+                  <span>
+                    <span class="font-semibold text-ink">{g.title}</span>
+                    <span class="block text-xs text-faint">Study guide{g.pages ? ` · ${g.pages} pages` : ''}</span>
+                  </span>
+                </li>
+              ))
+            }
+          </ul>
+          <a href="/blog/" class="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-accent hover:underline">
+            Read my articles <Icon name="arrow-right" size={15} />
+          </a>
+        </div>
+        <div>
+          <p class="eyebrow">Languages</p>
+          <ul class="mt-4 grid grid-cols-2 gap-3">
+            {
+              LANGUAGES.map((l) => (
+                <li class="rounded-xl border border-line bg-surface p-4">
+                  <p class="font-semibold text-ink">{l.name}</p>
+                  <p class="text-sm text-muted">{l.level}</p>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="container-page py-16" aria-labelledby="contact">
+    <div class="rounded-3xl border border-line bg-surface p-8 shadow-card sm:p-12">
+      <p class="eyebrow">Contact</p>
+      <h2 id="contact" class="mt-3 text-3xl font-bold tracking-tight text-ink">Say hello</h2>
+      <p class="mt-3 max-w-2xl text-muted">
+        Happy to talk about DevOps, platform and cloud engineering work, infrastructure as code, Kubernetes and CI/CD. Email is the fastest way to
+        reach me.
+      </p>
+      <div class="mt-6 flex flex-wrap items-center gap-4">
+        <CopyEmail />
+        <a href={SITE.socials.linkedin} rel="me noopener" target="_blank" class="inline-flex items-center gap-2 text-sm font-semibold text-ink hover:text-accent">
+          <Icon name="linkedin" size={18} /> LinkedIn
+        </a>
+        <a href={SITE.socials.github} rel="me noopener" target="_blank" class="inline-flex items-center gap-2 text-sm font-semibold text-ink hover:text-accent">
+          <Icon name="github" size={18} /> GitHub
+        </a>
+        <a href={SITE.socials.dockerhub} rel="me noopener" target="_blank" class="inline-flex items-center gap-2 text-sm font-semibold text-ink hover:text-accent">
+          <Icon name="docker" size={18} /> Docker Hub
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

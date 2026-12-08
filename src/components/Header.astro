@@ -1,0 +1,144 @@
+---
+import Icon from './Icon.astro';
+import { NAV, SITE } from '../data/site';
+
+const path = Astro.url.pathname;
+const isActive = (href: string) => path === href || path.startsWith(href);
+---
+
+<header class="no-print sticky top-0 z-50 border-b border-line/70 bg-bg/80 backdrop-blur-md supports-[backdrop-filter]:bg-bg/70">
+  <div class="container-page flex h-16 items-center justify-between gap-4">
+    <a href="/" class="group flex items-center gap-2.5 font-semibold tracking-tight" aria-label={`${SITE.name}, home`}>
+      <span
+        class="grid size-8 place-items-center rounded-lg bg-accent font-mono text-sm font-bold text-accent-ink shadow-sm transition-transform group-hover:-rotate-6"
+        aria-hidden="true">&gt;_</span
+      >
+      <span class="text-[0.98rem]">{SITE.name}</span>
+    </a>
+
+    <nav aria-label="Primary" class="hidden md:block">
+      <ul class="flex items-center gap-1 text-[0.95rem]">
+        {
+          NAV.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                aria-current={isActive(item.href) ? 'page' : undefined}
+                class="rounded-lg px-3 py-2 text-muted transition-colors hover:bg-surface-2 hover:text-ink aria-[current=page]:text-ink aria-[current=page]:underline aria-[current=page]:decoration-accent aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8"
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="flex items-center gap-1">
+      <a
+        href={SITE.socials.github}
+        class="hidden size-10 place-items-center rounded-lg text-muted transition-colors hover:bg-surface-2 hover:text-ink sm:grid"
+        rel="me noopener"
+        target="_blank"
+      >
+        <Icon name="github" size={18} label="GitHub profile" />
+      </a>
+      <a
+        href={SITE.socials.linkedin}
+        class="hidden size-10 place-items-center rounded-lg text-muted transition-colors hover:bg-surface-2 hover:text-ink sm:grid"
+        rel="me noopener"
+        target="_blank"
+      >
+        <Icon name="linkedin" size={17} label="LinkedIn profile" />
+      </a>
+      <button
+        type="button"
+        data-theme-toggle
+        class="grid size-10 place-items-center rounded-lg text-muted transition-colors hover:bg-surface-2 hover:text-ink"
+        aria-label="Switch to dark theme"
+        aria-pressed="false"
+      >
+        <Icon name="moon" size={18} class="theme-icon-moon" />
+        <Icon name="sun" size={18} class="theme-icon-sun hidden" />
+      </button>
+      <button
+        type="button"
+        data-nav-toggle
+        class="grid size-10 place-items-center rounded-lg text-muted transition-colors hover:bg-surface-2 hover:text-ink md:hidden"
+        aria-expanded="false"
+        aria-controls="mobile-nav"
+        aria-label="Open menu"
+      >
+        <Icon name="menu" size={20} class="nav-icon-open" />
+        <Icon name="x" size={20} class="nav-icon-close hidden" />
+      </button>
+    </div>
+  </div>
+
+  <nav id="mobile-nav" aria-label="Mobile" class="hidden border-t border-line bg-bg md:hidden" data-mobile-nav>
+    <ul class="container-page flex flex-col py-3">
+      {
+        NAV.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              aria-current={isActive(item.href) ? 'page' : undefined}
+              class="flex items-center justify-between rounded-lg px-3 py-3 text-lg font-medium text-ink hover:bg-surface-2 aria-[current=page]:text-accent"
+            >
+              {item.label}
+              <Icon name="arrow-right" size={18} class="text-faint" />
+            </a>
+          </li>
+        ))
+      }
+      <li class="mt-2 flex gap-2 px-3 pb-2">
+        <a href={SITE.socials.github} rel="me noopener" target="_blank" class="chip !py-1.5">
+          <Icon name="github" size={14} /> GitHub
+        </a>
+        <a href={SITE.socials.linkedin} rel="me noopener" target="_blank" class="chip !py-1.5">
+          <Icon name="linkedin" size={14} /> LinkedIn
+        </a>
+        <a href={SITE.socials.dockerhub} rel="me noopener" target="_blank" class="chip !py-1.5">
+          <Icon name="docker" size={14} /> Docker Hub
+        </a>
+      </li>
+    </ul>
+  </nav>
+</header>
+
+<script is:inline>
+  (() => {
+    const root = document.documentElement;
+    const btn = document.querySelector('[data-theme-toggle]');
+    const sync = () => {
+      const dark = root.dataset.theme === 'dark';
+      btn.setAttribute('aria-pressed', String(dark));
+      btn.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+      btn.querySelector('.theme-icon-moon').classList.toggle('hidden', dark);
+      btn.querySelector('.theme-icon-sun').classList.toggle('hidden', !dark);
+    };
+    sync();
+    btn.addEventListener('click', () => {
+      root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem('theme', root.dataset.theme); } catch (e) {}
+      sync();
+    });
+
+    const navBtn = document.querySelector('[data-nav-toggle]');
+    const panel = document.querySelector('[data-mobile-nav]');
+    const setOpen = (open) => {
+      navBtn.setAttribute('aria-expanded', String(open));
+      navBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      panel.classList.toggle('hidden', !open);
+      navBtn.querySelector('.nav-icon-open').classList.toggle('hidden', open);
+      navBtn.querySelector('.nav-icon-close').classList.toggle('hidden', !open);
+    };
+    navBtn.addEventListener('click', () => setOpen(navBtn.getAttribute('aria-expanded') !== 'true'));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && navBtn.getAttribute('aria-expanded') === 'true') {
+        setOpen(false);
+        navBtn.focus();
+      }
+    });
+  })();
+</script>

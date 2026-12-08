@@ -1,0 +1,212 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Icon from '../components/Icon.astro';
+import { SITE } from '../data/site';
+import { EDUCATION, EXPERIENCE, LANGUAGES, TRAINING } from '../data/experience';
+import { SKILLS } from '../data/skills';
+import { GUIDES, PAPERS } from '../data/publications';
+import { breadcrumbs, person } from '../lib/jsonld';
+
+const site = Astro.site!;
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'CV', path: '/cv/' },
+];
+const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort((a, b) => a.data.order - b.data.order).slice(0, 6);
+const siteHost = new URL(site).host;
+---
+
+<BaseLayout
+  title="CV"
+  description="CV of Joyanta Sarker Joy, DevOps Engineer at Bitopi Group, Dhaka: AWS, Terraform, Docker, Kubernetes, GitHub Actions, Jenkins, Argo CD. Experience, projects, education."
+  jsonLd={[breadcrumbs(site, crumbs), person(site)]}
+>
+  <div class="container-page py-10 sm:py-14 print:max-w-none print:px-0 print:py-0">
+    <div class="no-print flex flex-wrap items-center justify-between gap-4">
+      <Breadcrumbs items={crumbs} />
+      <div class="flex flex-wrap gap-3">
+        <a
+          href={SITE.cvPdf}
+          download
+          class="inline-flex items-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-accent-ink shadow-card transition hover:opacity-90"
+        >
+          <Icon name="download" size={16} /> Download PDF
+        </a>
+        <button
+          type="button"
+          data-print
+          class="inline-flex items-center gap-2 rounded-xl border border-line-strong bg-surface px-4 py-2.5 text-sm font-semibold text-ink transition hover:border-accent"
+        >
+          <Icon name="printer" size={16} /> Print
+        </button>
+      </div>
+    </div>
+
+    <article class="mt-8 rounded-3xl border border-line bg-surface p-6 shadow-card sm:p-10 lg:p-14 print:mt-0 print:rounded-none print:border-0 print:p-0 print:shadow-none">
+      <header class="flex flex-col gap-6 border-b border-line pb-8 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 class="text-4xl font-extrabold tracking-tight text-ink sm:text-5xl print:text-3xl">{SITE.name}</h1>
+          <p class="mt-2 text-lg font-semibold text-accent">{SITE.jobTitle} · AWS · Terraform · Docker · Kubernetes · CI/CD</p>
+        </div>
+        <ul class="space-y-1 text-sm text-muted sm:text-right">
+          <li class="flex items-center gap-2 sm:justify-end"><Icon name="map-pin" size={14} /> {SITE.location.label}</li>
+          <li class="flex items-center gap-2 sm:justify-end">
+            <Icon name="mail" size={14} /> <a href={`mailto:${SITE.email}`} class="hover:text-accent">{SITE.email}</a>
+          </li>
+          <li class="flex items-center gap-2 sm:justify-end">
+            <Icon name="arrow-up-right" size={14} /> <a href="/" class="hover:text-accent">{siteHost}</a>
+          </li>
+          <li class="flex items-center gap-2 sm:justify-end">
+            <Icon name="linkedin" size={14} />
+            <a href={SITE.socials.linkedin} rel="me noopener" class="hover:text-accent">linkedin.com/in/joyanta-sarker-joy-537049282</a>
+          </li>
+          <li class="flex items-center gap-2 sm:justify-end">
+            <Icon name="github" size={14} /> <a href={SITE.socials.github} rel="me noopener" class="hover:text-accent">github.com/JsJoyBitopibd</a>
+          </li>
+        </ul>
+      </header>
+
+      <section class="mt-8" aria-labelledby="cv-summary">
+        <h2 id="cv-summary" class="eyebrow">Summary</h2>
+        <p class="mt-3 text-[1.02rem] text-muted">
+          DevOps Engineer at Bitopi Group with three years of software engineering behind the platform work. I build and run AWS infrastructure (VPC,
+          Application Load Balancer, Auto Scaling, ECS), write Terraform, containerize with Docker, run Kubernetes with Argo CD GitOps, and build CI/CD with
+          GitHub Actions and Jenkins, monitored with Prometheus, Grafana, Loki and Zabbix. Every build I ship comes with evidence and documentation.
+        </p>
+      </section>
+
+      <section class="mt-10" aria-labelledby="cv-skills">
+        <h2 id="cv-skills" class="eyebrow">Skills</h2>
+        <dl class="mt-4 grid gap-x-8 gap-y-3 text-sm sm:grid-cols-2">
+          {
+            SKILLS.map((g) => (
+              <div class="break-inside-avoid">
+                <dt class="font-semibold text-ink">{g.group}</dt>
+                <dd class="text-muted">{g.items.join(', ')}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </section>
+
+      <section class="mt-10" aria-labelledby="cv-experience">
+        <h2 id="cv-experience" class="eyebrow">Experience</h2>
+        <div class="mt-4 space-y-8">
+          {
+            EXPERIENCE.map((job) => (
+              <div>
+                <div class="flex flex-wrap items-baseline justify-between gap-x-4">
+                  <h3 class="text-lg font-bold text-ink">{job.company}</h3>
+                  <p class="text-sm text-faint">{job.location}</p>
+                </div>
+                {job.about && <p class="text-sm text-faint">{job.about}</p>}
+                <div class="mt-3 space-y-5">
+                  {job.roles.map((role) => (
+                    <div class="break-inside-avoid-page">
+                      <div class="flex flex-wrap items-baseline justify-between gap-x-4">
+                        <p class="font-semibold text-ink">{role.title}</p>
+                        <p class="font-mono text-xs text-faint">{role.period}</p>
+                      </div>
+                      {role.focus && <p class="font-mono text-xs text-accent">{role.focus}</p>}
+                      <ul class="mt-2 list-disc space-y-1 pl-5 text-sm text-muted marker:text-line-strong">
+                        {role.bullets.map((b) => (
+                          <li>{b}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      </section>
+
+      <section class="mt-10" aria-labelledby="cv-projects">
+        <h2 id="cv-projects" class="eyebrow">Selected projects</h2>
+        <ul class="mt-4 grid gap-4 sm:grid-cols-2">
+          {
+            projects.map((p) => (
+              <li class="break-inside-avoid rounded-xl border border-line p-4 print:p-3">
+                <a href={`/projects/${p.id}/`} class="font-semibold text-ink hover:text-accent">
+                  {p.data.title}
+                </a>
+                <p class="mt-0.5 font-mono text-[0.7rem] uppercase tracking-wider text-faint">{p.data.origin}</p>
+                <p class="mt-1.5 text-sm text-muted">{p.data.summary}</p>
+              </li>
+            ))
+          }
+        </ul>
+        <p class="no-print mt-4 text-sm">
+          <a href="/projects/" class="inline-flex items-center gap-1.5 font-semibold text-accent hover:underline">
+            All projects with architecture and evidence <Icon name="arrow-right" size={15} />
+          </a>
+        </p>
+      </section>
+
+      <div class="mt-10 grid gap-10 sm:grid-cols-2">
+        <section aria-labelledby="cv-education">
+          <h2 id="cv-education" class="eyebrow">Education</h2>
+          <ul class="mt-4 space-y-4 text-sm">
+            {
+              EDUCATION.map((e) => (
+                <li class="break-inside-avoid">
+                  <p class="font-semibold text-ink">{e.degree}</p>
+                  <p class="text-muted">
+                    {e.school} · {e.period}
+                  </p>
+                  <p class="text-muted">{e.result}</p>
+                  {e.note && <p class="text-faint">{e.note}</p>}
+                </li>
+              ))
+            }
+          </ul>
+        </section>
+        <section aria-labelledby="cv-training">
+          <h2 id="cv-training" class="eyebrow">Training</h2>
+          <ul class="mt-4 space-y-3 text-sm">
+            {
+              TRAINING.map((t) => (
+                <li class="break-inside-avoid">
+                  <p class="font-semibold text-ink">{t.name}</p>
+                  <p class="text-muted">
+                    {t.org}
+                    {t.period && ` · ${t.period}`}
+                  </p>
+                </li>
+              ))
+            }
+          </ul>
+          <h2 class="eyebrow mt-8">Languages</h2>
+          <p class="mt-3 text-sm text-muted">{LANGUAGES.map((l) => `${l.name} (${l.level})`).join(' · ')}</p>
+        </section>
+      </div>
+
+      <section class="mt-10 break-inside-avoid" aria-labelledby="cv-research">
+        <h2 id="cv-research" class="eyebrow">Research & study guides</h2>
+        <ul class="mt-4 space-y-2 text-sm">
+          {
+            PAPERS.map((p) => (
+              <li>
+                <span class="font-semibold text-ink">{p.title}</span>
+                <span class="text-muted">
+                  {' '}
+                  · {p.venue} · {p.status}, {p.year}
+                </span>
+              </li>
+            ))
+          }
+          <li class="text-muted">
+            <span class="font-semibold text-ink">Study guides:</span>{' '}
+            {GUIDES.map((g) => `${g.title}${g.pages ? ` (${g.pages} pp)` : ''}`).join(' · ')}
+          </li>
+        </ul>
+      </section>
+    </article>
+  </div>
+  <script is:inline>
+    document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+  </script>
+</BaseLayout>

@@ -1,0 +1,249 @@
+---
+import { existsSync } from 'node:fs';
+import { Image, getImage } from 'astro:assets';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Icon from '../../components/Icon.astro';
+import PostCard from '../../components/PostCard.astro';
+import { KIND_LABEL } from '../../lib/utils';
+import { breadcrumbs, person, projectWork } from '../../lib/jsonld';
+
+export async function getStaticPaths() {
+  const all = (await getCollection('projects', ({ data }) => !data.draft)).sort((a, b) => a.data.order - b.data.order);
+  return all.map((entry, i) => ({
+    params: { id: entry.id },
+    props: { entry, prev: all[i - 1] ?? null, next: all[i + 1] ?? null },
+  }));
+}
+
+interface Props {
+  entry: CollectionEntry<'projects'>;
+  prev: CollectionEntry<'projects'> | null;
+  next: CollectionEntry<'projects'> | null;
+}
+
+const { entry, prev, next } = Astro.props;
+const { data } = entry;
+const { Content } = await render(entry);
+const site = Astro.site!;
+const path = `/projects/${entry.id}/`;
+
+// Branded card from scripts/og_cards.py when it exists, otherwise the cover resized at build time.
+const card = `/og/projects/${entry.id}.jpg`;
+const fallback = existsSync(`public${card}`) ? null : await getImage({ src: data.cover, width: 1200, format: 'jpeg', quality: 82 });
+const ogUrl = new URL(fallback ? fallback.src : card, site).href;
+const ogSize = fallback ? { w: Number(fallback.attributes.width), h: Number(fallback.attributes.height) } : { w: 1200, h: 630 };
+
+const related = (await getCollection('posts', ({ data: d }) => !d.draft && d.relatedProject === entry.id)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Projects', path: '/projects/' },
+  { name: data.title, path },
+];
+
+const linkItems = [
+  data.links.repo && { href: data.links.repo, label: 'Source code', icon: 'github' as const },
+  data.links.gitops && { href: data.links.gitops, label: 'GitOps repo', icon: 'git' as const },
+  data.links.image && { href: data.links.image, label: 'Docker Hub', icon: 'docker' as const },
+  data.links.demo && { href: data.links.demo, label: 'Live demo', icon: 'arrow-up-right' as const },
+  data.links.doc && { href: data.links.doc, label: 'Documentation', icon: 'file-text' as const },
+].filter(Boolean) as { href: string; label: string; icon: 'github' | 'git' | 'docker' | 'arrow-up-right' | 'file-text' }[];
+---
+
+<BaseLayout
+  title={data.title}
+  description={data.summary}
+  type="article"
+  image={ogUrl}
+  imageAlt={fallback ? data.coverAlt : `${data.title}: a project by Joyanta Sarker Joy`}
+  imageWidth={ogSize.w}
+  imageHeight={ogSize.h}
+  jsonLd={[
+    projectWork(site, { path, title: data.title, summary: data.summary, date: data.date, image: ogUrl, stack: data.stack, repo: data.links.repo }),
+    breadcrumbs(site, crumbs),
+    person(site),
+  ]}
+>
+  <article>
+    <header class="border-b border-line">
+      <div class="container-page py-12 sm:py-16">
+        <Breadcrumbs items={crumbs} />
+        <div class="mt-8 flex flex-wrap items-center gap-2">
+          <span class="rounded-full border border-accent/30 bg-accent-soft px-2.5 py-0.5 font-mono text-[0.7rem] font-semibold uppercase tracking-wider text-accent">
+            {KIND_LABEL[data.kind]}
+          </span>
+          <span class="font-mono text-xs text-faint">{data.origin}</span>
+        </div>
+        <h1 class="mt-4 max-w-4xl text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-5xl">{data.title}</h1>
+        <p class="mt-5 max-w-3xl text-lg text-muted sm:text-xl">{data.summary}</p>
+
+        <dl class="mt-8 grid max-w-3xl gap-4 text-sm sm:grid-cols-3">
+          <div>
+            <dt class="font-mono text-xs uppercase tracking-wider text-faint">Role</dt>
+            <dd class="mt-1 font-medium text-ink">{data.role}</dd>
+          </div>
+          <div>
+            <dt class="font-mono text-xs uppercase tracking-wider text-faint">When</dt>
+            <dd class="mt-1 font-medium text-ink">{data.period}</dd>
+          </div>
+          <div>
+            <dt class="font-mono text-xs uppercase tracking-wider text-faint">Context</dt>
+            <dd class="mt-1 font-medium text-ink">{data.origin}</dd>
+          </div>
+        </dl>
+
+        {
+          linkItems.length > 0 && (
+            <ul class="mt-8 flex flex-wrap gap-3">
+              {linkItems.map((l) => (
+                <li>
+                  <a
+                    href={l.href}
+                    rel="noopener"
+                    target="_blank"
+                    class="inline-flex items-center gap-2 rounded-xl border border-line-strong bg-surface px-4 py-2.5 text-sm font-semibold text-ink transition hover:border-accent"
+                  >
+                    <Icon name={l.icon} size={16} /> {l.label}
+                    <Icon name="arrow-up-right" size={14} class="text-faint" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      </div>
+    </header>
+
+    <div class="container-page py-12">
+      <figure class="overflow-hidden rounded-2xl border border-line bg-surface-2 p-3 shadow-card sm:p-4">
+        <div class="overflow-hidden rounded-xl border border-line bg-white">
+          <Image
+            src={data.cover}
+            alt={data.coverAlt}
+            widths={[640, 960, 1280, 1600]}
+            sizes="(min-width: 1152px) 1088px, 100vw"
+            loading="eager"
+            fetchpriority="high"
+            class="h-auto w-full"
+          />
+        </div>
+      </figure>
+
+      <div class="mt-12 grid gap-12 lg:grid-cols-[1fr_320px]">
+        <div class="min-w-0">
+          <section aria-labelledby="highlights" class="rounded-2xl border border-line bg-surface p-6 shadow-card sm:p-8">
+            <h2 id="highlights" class="eyebrow">Highlights</h2>
+            <ul class="mt-4 space-y-3">
+              {
+                data.highlights.map((h) => (
+                  <li class="flex gap-3 text-muted">
+                    <Icon name="check" size={18} class="mt-1 shrink-0 text-accent" />
+                    <span>{h}</span>
+                  </li>
+                ))
+              }
+            </ul>
+          </section>
+
+          <div class="prose prose-site mt-10 max-w-none prose-headings:tracking-tight prose-img:mx-auto">
+            <Content />
+          </div>
+
+          {
+            data.gallery.length > 0 && (
+              <section aria-labelledby="evidence" class="mt-14">
+                <h2 id="evidence" class="text-2xl font-bold tracking-tight text-ink">Architecture & evidence</h2>
+                <div class="mt-6 grid gap-6 sm:grid-cols-2">
+                  {data.gallery.map((g) => (
+                    <figure class="overflow-hidden rounded-2xl border border-line bg-surface shadow-card">
+                      <a href={g.src.src} class="block bg-white p-2" target="_blank" rel="noopener" aria-label={`Open full size: ${g.alt}`}>
+                        <Image src={g.src} alt={g.alt} widths={[480, 800, 1200]} sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw" class="h-auto w-full" />
+                      </a>
+                      {g.caption && <figcaption class="border-t border-line px-4 py-3 text-sm text-muted">{g.caption}</figcaption>}
+                    </figure>
+                  ))}
+                </div>
+              </section>
+            )
+          }
+        </div>
+
+        <aside class="space-y-6 lg:sticky lg:top-24 lg:self-start">
+          {
+            data.metrics.length > 0 && (
+              <section aria-labelledby="results" class="rounded-2xl border border-line bg-surface p-6 shadow-card">
+                <h2 id="results" class="eyebrow">Results</h2>
+                <dl class="mt-4 grid grid-cols-2 gap-4">
+                  {data.metrics.map((m) => (
+                    <div>
+                      <dt class="sr-only">{m.label}</dt>
+                      <dd>
+                        <span class="block font-mono text-2xl font-bold text-accent">{m.value}</span>
+                        <span class="mt-1 block text-xs leading-snug text-muted">{m.label}</span>
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+            )
+          }
+          <section aria-labelledby="stack" class="rounded-2xl border border-line bg-surface p-6 shadow-card">
+            <h2 id="stack" class="eyebrow">Stack</h2>
+            <ul class="mt-4 flex flex-wrap gap-1.5">
+              {data.stack.map((s) => <li class="chip">{s}</li>)}
+            </ul>
+          </section>
+          <section class="rounded-2xl border border-line bg-surface p-6 shadow-card">
+            <p class="text-sm text-muted">Built and documented by</p>
+            <a href="/about/" class="mt-1 inline-flex items-center gap-1.5 font-semibold text-ink hover:text-accent">
+              Joyanta Sarker Joy <Icon name="arrow-right" size={15} />
+            </a>
+            <p class="mt-1 text-sm text-muted">DevOps Engineer, Dhaka</p>
+          </section>
+        </aside>
+      </div>
+
+      {
+        related.length > 0 && (
+          <section aria-labelledby="related" class="mt-16">
+            <h2 id="related" class="text-2xl font-bold tracking-tight text-ink">Related writing</h2>
+            <div class="mt-6 grid gap-6 md:grid-cols-2">
+              {related.map((p) => (
+                <PostCard post={p} />
+              ))}
+            </div>
+          </section>
+        )
+      }
+
+      <nav aria-label="More projects" class="mt-16 grid gap-4 border-t border-line pt-8 sm:grid-cols-2">
+        {
+          prev ? (
+            <a href={`/projects/${prev.id}/`} class="group rounded-2xl border border-line bg-surface p-5 transition hover:border-accent">
+              <span class="flex items-center gap-1.5 font-mono text-xs text-faint">
+                <Icon name="arrow-left" size={14} /> Previous project
+              </span>
+              <span class="mt-2 block font-semibold text-ink group-hover:text-accent">{prev.data.title}</span>
+            </a>
+          ) : (
+            <span />
+          )
+        }
+        {
+          next && (
+            <a href={`/projects/${next.id}/`} class="group rounded-2xl border border-line bg-surface p-5 text-right transition hover:border-accent">
+              <span class="flex items-center justify-end gap-1.5 font-mono text-xs text-faint">
+                Next project <Icon name="arrow-right" size={14} />
+              </span>
+              <span class="mt-2 block font-semibold text-ink group-hover:text-accent">{next.data.title}</span>
+            </a>
+          )
+        }
+      </nav>
+    </div>
+  </article>
+</BaseLayout>
