@@ -3,269 +3,609 @@ import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Icon from '../components/Icon.astro';
-import PipelineTerminal from '../components/PipelineTerminal.astro';
 import SectionHeading from '../components/SectionHeading.astro';
-import ProjectCard from '../components/ProjectCard.astro';
 import PostCard from '../components/PostCard.astro';
-import SkillGroups from '../components/SkillGroups.astro';
-import Timeline from '../components/Timeline.astro';
 import CopyEmail from '../components/CopyEmail.astro';
 import headshot from '../assets/headshot.jpg';
+import bigPicture from '../assets/projects/gitops-kubernetes-cicd-capstone/big-picture.png';
 import { SITE } from '../data/site';
+import { SKILLS } from '../data/skills';
+import { EXPERIENCE, EDUCATION, TRAINING, LANGUAGES } from '../data/experience';
 import { PAPERS, GUIDES } from '../data/publications';
+import { KIND_LABEL } from '../lib/utils';
 import { person, website } from '../lib/jsonld';
 
 const site = Astro.site!;
 const projects = (await getCollection('projects', ({ data }) => !data.draft)).sort((a, b) => a.data.order - b.data.order);
 const featured = projects.filter((p) => p.data.featured).slice(0, 3);
+const [capstone, ...duo] = featured;
+const rest = projects.filter((p) => !featured.includes(p));
 const posts = (await getCollection('posts', ({ data }) => !data.draft))
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
   .slice(0, 3);
 
 const stats = [
-  { value: '3+ yrs', label: 'building and shipping software, now running the infrastructure under it', href: '/about/' },
-  { value: '< 2 min', label: 'from git push to every server in an AWS Auto Scaling fleet', href: '/projects/aws-autoscaling-bluegreen-cicd/' },
-  { value: '≈ 1 s', label: 'Blue/Green rollback by switching the load balancer listener', href: '/projects/aws-autoscaling-bluegreen-cicd/' },
-  { value: '475', label: 'automated tests gate every release of a production RAG assistant', href: '/projects/bitopi-knowledge-assistant-rag/' },
+  { value: '3+ yrs', label: 'building and shipping software, now running the infrastructure under it', href: '#career', c: 'var(--c1)' },
+  { value: '< 2 min', label: 'from git push to every server in an AWS Auto Scaling fleet', href: '/projects/aws-autoscaling-bluegreen-cicd/', c: 'var(--c2)' },
+  { value: '≈ 1 s', label: 'Blue/Green rollback by switching the load balancer listener', href: '/projects/aws-autoscaling-bluegreen-cicd/', c: 'var(--c3)' },
+  { value: '475', label: 'automated tests gate every release of a production RAG assistant', href: '/projects/bitopi-knowledge-assistant-rag/', c: 'var(--c1)' },
 ];
+
+const marquee = ['AWS', 'Terraform', 'Kubernetes', 'Docker', 'Argo CD', 'GitHub Actions', 'SonarQube', 'Prometheus', 'Grafana', 'Loki', 'Ansible', 'Jenkins', 'Helm', 'Nginx'];
+const dots = ['var(--c1)', 'var(--c2)', 'var(--c3)'];
+
+const skill = (name: string) => SKILLS.find((s) => s.group === name)?.items ?? [];
+const mix = (a: string, b: string, p: number) => `color-mix(in oklab, ${a} ${p}%, ${b})`;
+// top of the stack first (L6 → L1), the way it reads in the graphic
+const layers = [
+  { n: 'L6', name: 'Observability', tools: skill('Observability'), col: 'var(--c1)' },
+  { n: 'L5', name: 'CI/CD & GitOps', tools: skill('CI/CD & GitOps'), col: mix('var(--c1)', 'var(--c2)', 60) },
+  { n: 'L4', name: 'Containers & Kubernetes', tools: skill('Containers & Kubernetes'), col: mix('var(--c1)', 'var(--c2)', 20) },
+  { n: 'L3', name: 'Infrastructure as Code', tools: skill('Infrastructure as Code'), col: mix('var(--c2)', 'var(--c3)', 80) },
+  { n: 'L2', name: 'Cloud · AWS', tools: skill('Cloud · AWS'), col: mix('var(--c2)', 'var(--c3)', 40) },
+  { n: 'L1', name: 'Linux & Networking', tools: skill('Linux & Networking'), col: 'var(--c3)' },
+];
+const also = SKILLS.filter((s) => ['Software Engineering', 'Data & AI'].includes(s.group));
+
+const kindStyle = (kind: string) =>
+  kind === 'work'
+    ? 'border-color:color-mix(in oklab,var(--c2) 55%,transparent);color:var(--c2)'
+    : kind === 'capstone'
+      ? 'border-color:transparent;background:linear-gradient(90deg,var(--c1),var(--c2));color:#070a12'
+      : 'border-color:color-mix(in oklab,var(--c3) 55%,transparent);color:var(--c3)';
+
+const ticks = ['13:05', '13:06', '13:07', '13:08', '13:09', '13:10', '13:11', '13:12'];
+const jobs = ['test-backend', 'test-frontend', 'sonar-quality-gate', 'build-and-push', 'update-gitops'];
+const edu = EDUCATION[0];
+const ostad = TRAINING[0];
 ---
 
 <BaseLayout isHome type="profile" jsonLd={[person(site), website(site)]}>
   <!-- ============ HERO ============ -->
-  <section class="relative overflow-hidden border-b border-line" aria-labelledby="hero-title">
-    <div class="dot-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_30%_20%,black_20%,transparent_70%)]" aria-hidden="true"></div>
-    <div class="container-page relative grid items-center gap-12 py-14 sm:py-20 lg:grid-cols-[1.08fr_0.92fr] lg:gap-14 lg:py-24">
-      <div>
-        <div class="flex items-center gap-4">
-          <Image
-            src={headshot}
-            alt="Portrait of Joyanta Sarker Joy"
-            width={88}
-            height={88}
-            densities={[1, 2]}
-            loading="eager"
-            fetchpriority="high"
-            class="size-[72px] rounded-full border-2 border-accent bg-white object-cover shadow-card sm:size-[88px]"
-          />
-          <div>
-            <p class="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 font-mono text-xs text-muted shadow-sm">
-              <span class="size-2 rounded-full bg-ok [animation:pulse-dot_2.4s_ease-in-out_infinite]" aria-hidden="true"></span>
-              DevOps at {SITE.employer.name}
-            </p>
-            <p class="mt-2 flex items-center gap-1.5 font-mono text-xs text-faint">
-              <Icon name="map-pin" size={13} />
-              {SITE.location.label}
-            </p>
-          </div>
-        </div>
-
-        <p class="eyebrow mt-8">DevOps Engineer · AWS · Kubernetes · CI/CD</p>
-        <h1 id="hero-title" class="mt-3 text-[2.6rem] font-extrabold leading-[1.02] tracking-[-0.035em] text-ink sm:text-6xl lg:text-[4.1rem]">
-          Joyanta Sarker Joy
+  <section aria-labelledby="hero-title" class="relative">
+    <div aria-hidden="true" class="blob d3" style="width:520px;height:520px;left:34%;top:380px;opacity:.25;background:radial-gradient(circle,var(--c3),transparent 65%)"></div>
+    <div class="relative mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-16 gap-y-14 px-[clamp(20px,4.45vw,64px)] pb-[88px] pt-10 sm:pt-16">
+      <div class="rise min-w-0 flex-[1_1_600px]">
+        <p class="glass inline-flex items-center gap-2.5 rounded-full py-2 pl-3 pr-4 font-mono text-[13px] text-[#c9cdda]">
+          <span class="pulse-dot size-2 rounded-full bg-[var(--c3)]" aria-hidden="true"></span>
+          Shipping at {SITE.employer.name} · Dhaka, UTC+6
+        </p>
+        <h1 id="hero-title" class="mt-7 text-[clamp(44px,6vw,86px)] font-extrabold leading-[0.98] tracking-[-0.045em] [font-stretch:104%]">
+          <span class="mb-5 block text-[clamp(17px,1.4vw,20px)] font-semibold leading-[1.4] tracking-normal text-muted [font-stretch:100%]">
+            {SITE.name} — DevOps Engineer
+          </span>
+          Infrastructure that <span class="gt serif [font-stretch:100%]">ships itself.</span>
         </h1>
-        <p class="mt-6 max-w-xl text-lg leading-relaxed text-muted sm:text-xl">
-          {SITE.tagline}
+        <p class="mt-7 max-w-[620px] text-[19px] leading-[1.65] text-muted">
+          <strong class="font-semibold text-ink">{SITE.name}</strong> designs AWS infrastructure, Terraform, Docker, Kubernetes and GitOps pipelines, plus
+          the monitoring that proves they work. Before the platform, I spent three years as a software engineer in .NET Core, Next.js, Flutter and Python.
         </p>
-        <p class="mt-4 max-w-xl text-[0.95rem] leading-relaxed text-muted">
-          <strong class="font-semibold text-ink">Joyanta Sarker Joy</strong> is a DevOps Engineer at Bitopi Group in Dhaka, Bangladesh, with three
-          years of software engineering in .NET Core, Next.js, Flutter and Python before moving to the platform underneath.
-        </p>
-
-        <div class="mt-8 flex flex-wrap items-center gap-3">
-          <a
-            href="/projects/"
-            class="group inline-flex items-center gap-2 rounded-xl bg-accent px-5 py-3 font-semibold text-accent-ink shadow-sm transition hover:brightness-110"
-          >
-            See my projects
-            <Icon name="arrow-right" size={18} class="transition-transform group-hover:translate-x-0.5" />
+        <div class="mt-9 flex flex-wrap gap-3">
+          <a class="btn-g inline-flex min-h-[54px] items-center gap-2.5 rounded-[14px] px-[26px] text-base font-bold" href="#work">
+            See the work <Icon name="arrow-right" size={18} class="arrow" />
           </a>
-          <a
-            href={SITE.cvPdf}
-            class="inline-flex items-center gap-2 rounded-xl border border-line-strong bg-surface px-5 py-3 font-semibold text-ink transition hover:border-accent"
-            download
-          >
-            <Icon name="download" size={18} />
-            Download CV
+          <a class="glass btn-glass inline-flex min-h-[54px] items-center gap-2.5 rounded-[14px] px-6 text-base font-bold" href={SITE.cvPdf} download>
+            Download CV <Icon name="download" size={18} />
           </a>
         </div>
-
-        <ul class="mt-8 flex flex-wrap items-center gap-2" aria-label="Profiles">
-          <li>
-            <a href={SITE.socials.github} rel="me noopener" target="_blank" class="chip !px-3 !py-1.5 hover:border-accent">
-              <Icon name="github" size={14} /> GitHub
-            </a>
-          </li>
-          <li>
-            <a href={SITE.socials.linkedin} rel="me noopener" target="_blank" class="chip !px-3 !py-1.5 hover:border-accent">
-              <Icon name="linkedin" size={14} /> LinkedIn
-            </a>
-          </li>
-          <li>
-            <a href={SITE.socials.dockerhub} rel="me noopener" target="_blank" class="chip !px-3 !py-1.5 hover:border-accent">
-              <Icon name="docker" size={14} /> Docker Hub
-            </a>
-          </li>
-          <li>
-            <a href={`mailto:${SITE.email}`} class="chip !px-3 !py-1.5 hover:border-accent">
-              <Icon name="mail" size={14} /> Email
-            </a>
-          </li>
+        <ul aria-label="Profiles" class="mt-7 flex flex-wrap gap-x-6 gap-y-1 font-mono text-sm text-muted">
+          <li><a class="u inline-flex min-h-9 items-center gap-1.5" href={SITE.socials.github} target="_blank" rel="me noopener">GitHub <Icon name="arrow-up-right" size={14} /></a></li>
+          <li><a class="u inline-flex min-h-9 items-center gap-1.5" href={SITE.socials.linkedin} target="_blank" rel="me noopener">LinkedIn <Icon name="arrow-up-right" size={14} /></a></li>
+          <li><a class="u inline-flex min-h-9 items-center gap-1.5" href={SITE.socials.dockerhub} target="_blank" rel="me noopener">Docker Hub <Icon name="arrow-up-right" size={14} /></a></li>
+          <li><a class="u inline-flex min-h-9 items-center gap-1.5" href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
         </ul>
       </div>
 
-      <PipelineTerminal />
+      <div class="rise min-w-[300px] flex-[0_1_440px] [animation-delay:.15s]">
+        <div class="relative h-[500px]">
+          <div aria-hidden="true" class="blob" style="width:380px;height:380px;left:50%;top:50%;margin:-190px 0 0 -190px;opacity:.55;background:radial-gradient(circle,var(--c1),transparent 70%)"></div>
+          <div class="cring absolute left-1/2 top-[46px] h-[408px] w-[min(340px,86%)] -translate-x-1/2 rounded-[30px] p-0.5 shadow-[0_40px_90px_-36px_color-mix(in_oklab,var(--c1)_80%,transparent)]">
+            <div class="size-full overflow-hidden rounded-[28px] bg-[linear-gradient(160deg,color-mix(in_oklab,var(--c1)_24%,#fff),color-mix(in_oklab,var(--c2)_20%,#fff)_55%,color-mix(in_oklab,var(--c3)_20%,#fff))]">
+              <Image
+                src={headshot}
+                alt="Portrait of Joyanta Sarker Joy"
+                widths={[340, 680]}
+                sizes="340px"
+                loading="eager"
+                fetchpriority="high"
+                class="block size-full object-cover object-[50%_25%] mix-blend-multiply"
+              />
+            </div>
+          </div>
+          <span class="glass bob absolute left-0 top-[92px] inline-flex items-center gap-2 rounded-[14px] px-3.5 py-2.5 text-sm font-semibold shadow-[0_14px_34px_-14px_rgba(0,0,0,.7)]"
+            ><span aria-hidden="true" class="size-2 rounded-full bg-[var(--c1)] shadow-[0_0_12px_var(--c1)]"></span>AWS · Terraform</span
+          >
+          <span class="glass bob absolute right-0 top-[214px] inline-flex items-center gap-2 rounded-[14px] px-3.5 py-2.5 text-sm font-semibold shadow-[0_14px_34px_-14px_rgba(0,0,0,.7)] [animation-delay:-2s]"
+            ><span aria-hidden="true" class="size-2 rounded-full bg-[var(--c2)] shadow-[0_0_12px_var(--c2)]"></span>Kubernetes</span
+          >
+          <span class="glass bob absolute left-3.5 top-[372px] inline-flex items-center gap-2 rounded-[14px] px-3.5 py-2.5 text-sm font-semibold shadow-[0_14px_34px_-14px_rgba(0,0,0,.7)] [animation-delay:-4s]"
+            ><span aria-hidden="true" class="size-2 rounded-full bg-[var(--c3)] shadow-[0_0_12px_var(--c3)]"></span>GitHub Actions</span
+          >
+          <span class="glass bob absolute right-2.5 top-[440px] inline-flex items-center gap-2 rounded-[14px] px-3.5 py-2.5 font-mono text-[12.5px] font-semibold shadow-[0_14px_34px_-14px_rgba(0,0,0,.7)] [animation-delay:-1s]"
+            ><Icon name="check" size={14} class="text-[var(--c3)]" />argo-cd · Synced · Healthy</span
+          >
+        </div>
+      </div>
     </div>
+  </section>
 
-    <!-- proof strip -->
-    <div class="container-page relative pb-14 sm:pb-20">
-      <h2 class="sr-only">At a glance</h2>
-      <ul class="grid grid-cols-2 overflow-hidden rounded-2xl border border-line bg-line [gap:1px] lg:grid-cols-4">
+  <!-- ============ MARQUEE ============ -->
+  <div class="marquee-wrap relative border-y border-line bg-white/[0.015]" role="region" aria-label="Tools I work with">
+    <div class="overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_12%,#000_88%,transparent)]">
+      <div class="marquee flex w-max">
         {
-          stats.map((s) => (
-            <li class="bg-surface">
-              <a href={s.href} class="group block h-full p-4 transition-colors hover:bg-surface-2 sm:p-6">
-                <p class="font-mono text-2xl font-bold tracking-tight text-accent sm:text-3xl">{s.value}</p>
-                <p class="mt-2 text-[0.8rem] leading-snug text-muted group-hover:text-ink sm:text-sm">{s.label}</p>
+          [0, 1].map((copy) => (
+            <ul
+              aria-hidden={copy === 1 ? 'true' : undefined}
+              class="flex items-center gap-14 whitespace-nowrap py-[26px] pr-14 text-[22px] font-bold tracking-[-0.02em] text-[#c9cdda] [font-stretch:108%]"
+            >
+              {marquee.map((t, i) => (
+                <li class="flex items-center gap-3.5">
+                  <span aria-hidden="true" class="size-2 rotate-45" style={`background:${dots[i % 3]}`} />
+                  {t}
+                </li>
+              ))}
+            </ul>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="mx-auto max-w-[1440px] px-[clamp(20px,4.45vw,64px)]">
+    <!-- ============ AT A GLANCE ============ -->
+    <section aria-label="At a glance" class="pt-[72px]">
+      <ul class="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))]">
+        {
+          stats.map((s, i) => (
+            <li class="reveal">
+              <a class="glass lift relative block h-full overflow-hidden rounded-[22px] px-7 py-[30px]" href={s.href}>
+                <span aria-hidden="true" class="absolute inset-x-6 top-0 h-px" style={`background:linear-gradient(90deg,transparent,${s.c},transparent)`} />
+                <span class="gt text-[54px] font-extrabold leading-none tracking-[-0.045em] [font-stretch:108%]" style={`animation-delay:${-2.5 * i}s`}>
+                  {s.value}
+                </span>
+                <span class="mt-3.5 block text-[15px] leading-normal text-muted">{s.label}</span>
               </a>
             </li>
           ))
         }
       </ul>
-    </div>
-  </section>
+    </section>
 
-  <!-- ============ PROJECTS ============ -->
-  <section class="container-page py-20 sm:py-24" aria-labelledby="work-title">
-    <SectionHeading
-      id="work-title"
-      eyebrow="01 / Selected work"
-      title="Infrastructure I have built and proved"
-      description="Production work at Bitopi Group and hands-on projects from Ostad's Mastering DevOps program. Each one is documented end to end with diagrams and evidence."
-      link={{ href: '/projects/', label: `All ${projects.length} projects` }}
-    />
-    <div class="grid gap-6 lg:grid-cols-2">
-      {featured[0] && (
-        <div class="lg:col-span-2">
-          <ProjectCard project={featured[0]} wide />
-        </div>
-      )}
-      {featured.slice(1).map((p) => <ProjectCard project={p} />)}
-    </div>
-  </section>
-
-  <!-- ============ SKILLS ============ -->
-  <section class="border-y border-line bg-surface/50" aria-labelledby="skills-title">
-    <div class="container-page py-20 sm:py-24">
-      <SectionHeading
-        id="skills-title"
-        eyebrow="02 / Toolbox"
-        title="What I work with"
-        description="The tools I use day to day, grouped the way a platform is built: network and compute, code that describes it, the pipeline that ships to it, and the signals that say it is healthy."
-      />
-      <SkillGroups />
-    </div>
-  </section>
-
-  <!-- ============ EXPERIENCE ============ -->
-  <section class="container-page py-20 sm:py-24" aria-labelledby="exp-title">
-    <div class="grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
-      <div class="lg:sticky lg:top-24 lg:self-start">
-        <SectionHeading
-          id="exp-title"
-          eyebrow="03 / Experience"
-          title="From app developer to the platform underneath"
-          description="I started out shipping Flutter, .NET Core and Next.js apps. Today I design and automate the AWS and on-premise infrastructure those apps run on."
-        />
-        <div class="-mt-4 flex flex-wrap gap-3">
-          <a href="/cv/" class="inline-flex items-center gap-2 font-semibold text-accent hover:underline">
-            Full CV <Icon name="arrow-right" size={16} />
-          </a>
-          <a href={SITE.cvPdf} download class="inline-flex items-center gap-2 font-semibold text-muted hover:text-ink">
-            <Icon name="download" size={16} /> PDF
+    <!-- ============ RELEASE TRACE ============ -->
+    <section aria-labelledby="trace-title" class="pt-6">
+      <div class="glass reveal relative overflow-hidden rounded-[28px] p-[clamp(24px,3vw,44px)]">
+        <div aria-hidden="true" class="blob" style="width:560px;height:560px;right:-180px;top:-260px;opacity:.25;background:radial-gradient(circle,var(--c2),transparent 65%)"></div>
+        <div aria-hidden="true" class="blob" style="width:460px;height:460px;left:-160px;bottom:-280px;opacity:.2;background:radial-gradient(circle,var(--c1),transparent 65%)"></div>
+        <div class="relative flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+          <p class="inline-flex items-center gap-2.5 rounded-full border border-line bg-white/5 py-[7px] pl-2.5 pr-3.5 font-mono text-xs font-semibold uppercase tracking-[0.08em] text-[#c9cdda]">
+            <span class="pulse-dot size-2 rounded-full bg-[var(--c3)]" aria-hidden="true"></span>Release trace · 6 Dec 2026 · Asia/Dhaka
+          </p>
+          <a class="u inline-flex min-h-11 items-center gap-2 text-[15px] font-bold text-[var(--c2)]" href={`/projects/${capstone?.id}/`}>
+            GitOps capstone case study <Icon name="arrow-right" size={16} class="arrow" />
           </a>
         </div>
+        <div class="relative mt-7 flex flex-wrap items-end gap-x-10 gap-y-3">
+          <h2 id="trace-title" class="text-[clamp(56px,6.2vw,90px)] font-extrabold leading-[0.92] tracking-[-0.05em] [font-stretch:110%]">
+            <span class="gt">≈5 min</span>
+          </h2>
+          <p class="mb-1.5 max-w-[560px] text-xl leading-normal text-[#c9cdda]">
+            from git push to running pods on Kubernetes: one real release of my GitOps capstone, start to finish.
+          </p>
+        </div>
+
+        <div class="relative mt-10 overflow-x-auto">
+          <figure
+            aria-label="Timeline of one release on 6 December 2026: push of commit 0c47712 at about 13:05:16, CI run 3 takes 2 minutes 49 seconds, the bot commits 87f3e42 to the GitOps repo at 13:08:05, Argo CD notices it within its 60 second poll, and new pods start at 13:10:18."
+            class="m-0 grid min-w-[900px] grid-cols-[160px_minmax(0,1fr)] border-y border-white/[0.08]"
+          >
+            <div class="flex flex-col font-mono text-[13px] text-[#c9cdda]">
+              <div class="h-16"></div>
+              <div class="flex h-16 items-center gap-2.5 border-t border-white/[0.07]"><span aria-hidden="true" class="size-2 rounded-full bg-[var(--c1)]"></span>GitHub Actions</div>
+              <div class="flex h-16 items-center gap-2.5 border-t border-white/[0.07]"><span aria-hidden="true" class="size-2 rounded-full bg-[var(--c2)]"></span>Argo CD</div>
+              <div class="flex h-16 items-center gap-2.5 border-t border-white/[0.07]"><span aria-hidden="true" class="size-2 rounded-full bg-[var(--c3)]"></span>Kubernetes</div>
+              <div class="h-10 border-t border-white/[0.07]"></div>
+            </div>
+            <div class="relative h-[296px]">
+              {[64, 128, 192, 256].map((t) => <div aria-hidden="true" class="absolute inset-x-0 border-t border-white/[0.07]" style={`top:${t}px`} />)}
+              <div aria-hidden="true" class="absolute bottom-10 top-3 left-[3.81%] border-l border-dashed border-white/25"></div>
+              <div aria-hidden="true" class="tl-m2 absolute bottom-10 top-3 left-[44.05%] border-l border-dashed border-white/25"></div>
+              <div aria-hidden="true" class="tl-m3 absolute bottom-10 top-3 left-[75.71%] border-l border-dashed border-white/25"></div>
+              <div class="absolute left-[3.81%] top-3 whitespace-nowrap pl-2.5 font-mono text-xs leading-[1.4]">push 0c47712<br /><span class="text-muted">≈13:05:16</span></div>
+              <div class="tl-m2 absolute left-[44.05%] top-3 whitespace-nowrap pl-2.5 font-mono text-xs leading-[1.4]">bot commit 87f3e42<br /><span class="text-muted">13:08:05</span></div>
+              <div class="tl-m3 absolute left-[75.71%] top-3 whitespace-nowrap pl-2.5 font-mono text-xs leading-[1.4]">sync + pods start<br /><span class="text-muted">13:10:18</span></div>
+              <div class="tl-ci absolute left-[3.81%] top-[76px] flex h-10 w-[40.24%] items-center overflow-hidden whitespace-nowrap rounded-[10px] bg-[linear-gradient(90deg,var(--c1),var(--c2))] px-3.5 text-sm font-bold text-[#070a12] shadow-[0_0_34px_-6px_color-mix(in_oklab,var(--c1)_75%,transparent)]">
+                CI run #3 · 2 min 49 s
+              </div>
+              <div class="tl-argo absolute left-[44.05%] top-[140px] flex h-10 w-[31.67%] items-center overflow-hidden whitespace-nowrap rounded-[10px] border-[1.5px] border-[var(--c2)] bg-[color-mix(in_oklab,var(--c2)_14%,transparent)] px-3.5 text-sm font-bold text-[var(--c2)]">
+                Argo CD notices · 60 s poll
+              </div>
+              <div class="tl-pods absolute left-[75.71%] top-[204px] flex h-10 origin-left items-center gap-2 whitespace-nowrap rounded-full bg-[var(--c3)] px-4 text-sm font-bold text-[#070a12] shadow-[0_0_34px_-4px_color-mix(in_oklab,var(--c3)_80%,transparent)]">
+                <Icon name="check" size={15} />New pods · v2 live
+              </div>
+              <div aria-hidden="true" class="tl-head absolute bottom-10 top-0 left-[75.71%] -ml-px w-0.5 bg-[linear-gradient(180deg,transparent,#fff_30%,#fff_70%,transparent)] shadow-[0_0_18px_2px_color-mix(in_oklab,var(--c2)_80%,transparent)]"></div>
+              {
+                ticks.map((t, i) => (
+                  <div
+                    aria-hidden="true"
+                    class="absolute top-[266px] font-mono text-xs text-[#8d93a8]"
+                    style={i === 0 ? 'left:0' : i === ticks.length - 1 ? 'right:0' : `left:${((i * 100) / 7).toFixed(2)}%;transform:translateX(-50%)`}
+                  >
+                    {t}
+                  </div>
+                ))
+              }
+            </div>
+          </figure>
+        </div>
+
+        <div class="relative mt-7 flex flex-wrap items-center gap-2.5 font-mono text-[13px]">
+          <span class="mr-1.5 text-muted">5 jobs, all green:</span>
+          {
+            jobs.map((j, i) => (
+              <span
+                class="job inline-flex items-center gap-[7px] rounded-full border border-[color-mix(in_oklab,var(--c3)_35%,transparent)] bg-[color-mix(in_oklab,var(--c3)_10%,transparent)] px-3 py-[7px]"
+                style={`animation-delay:${(0.9 + i * 0.45).toFixed(2)}s`}
+              >
+                <Icon name="check" size={13} class="text-[var(--c3)]" />
+                {j}
+              </span>
+            ))
+          }
+        </div>
+        <p class="relative mt-[18px] flex flex-wrap items-center gap-x-3 gap-y-2 text-[15px] leading-relaxed text-muted">
+          <span class="inline-flex items-center gap-1.5 rounded-full border border-[#ff7a6b]/40 bg-[#ff7a6b]/[0.12] px-2.5 py-1 font-mono text-xs font-bold text-[#ff8f80]">
+            <Icon name="x" size={13} />Run #6 blocked
+          </span>
+          <span>A hard-coded database password default came back. SonarQube failed the gate, and no image was published.</span>
+        </p>
       </div>
-      <Timeline compact />
-    </div>
-  </section>
+    </section>
 
-  <!-- ============ WRITING ============ -->
-  <section class="border-y border-line bg-surface/50" aria-labelledby="writing-title">
-    <div class="container-page py-20 sm:py-24">
+    <!-- ============ 01 WORK ============ -->
+    <section id="work" aria-labelledby="work-title" class="relative scroll-mt-6 pt-[140px]">
       <SectionHeading
-        id="writing-title"
-        eyebrow="04 / Writing & research"
-        title="Notes from the build log"
-        description="Long-form write-ups of what I built, what broke, and how I fixed it."
-        link={{ href: '/blog/', label: 'All writing' }}
+        id="work-title"
+        eyebrow="01 · Selected work"
+        title="Infrastructure I have"
+        accent="built and proved."
+        description="Production work at Bitopi Group and hands-on projects from Ostad’s Mastering DevOps program, each documented end to end with diagrams and evidence."
+        link={{ href: '/projects/', label: `All ${projects.length} projects` }}
       />
+
       {
-        posts.length > 0 && (
-          <div class="grid gap-6 md:grid-cols-3">
-            {posts.map((p) => (
-              <PostCard post={p} />
-            ))}
-          </div>
+        capstone && (
+          <article aria-labelledby="p1-title" class="cring rounded-[30px] p-[1.5px] shadow-[0_40px_120px_-50px_color-mix(in_oklab,var(--c1)_70%,transparent)]">
+            <div class="flex flex-wrap items-stretch gap-4 rounded-[28.5px] bg-[linear-gradient(180deg,#0f1426,#0a0e1a)] p-4">
+              <figure class="m-0 flex min-w-0 flex-[1_1_560px] items-center rounded-[20px] bg-white p-5">
+                <Image
+                  src={bigPicture}
+                  alt={capstone.data.gallery[0]?.alt ?? capstone.data.coverAlt}
+                  widths={[640, 960, 1280]}
+                  sizes="(min-width: 1200px) 720px, 100vw"
+                  class="block max-h-[560px] w-full object-contain"
+                />
+              </figure>
+              <div class="min-w-0 flex-[1_1_440px] px-5 pb-5 pt-6">
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-xs uppercase tracking-[0.06em]">
+                  <span class="rounded-full bg-[linear-gradient(90deg,var(--c1),var(--c2))] px-2.5 py-[5px] font-bold text-[#070a12]">Capstone</span>
+                  <span class="text-muted">Ostad Mastering DevOps · {capstone.data.period}</span>
+                </div>
+                <h3 id="p1-title" class="mt-5 text-[clamp(28px,2.5vw,36px)] font-bold leading-[1.12] tracking-[-0.03em] [font-stretch:104%]">
+                  {capstone.data.title}
+                </h3>
+                <p class="mt-4 text-[17px] leading-[1.65] text-muted">{capstone.data.summary}</p>
+                <dl class="mt-7 grid grid-cols-2 gap-2.5">
+                  {
+                    capstone.data.metrics.slice(0, 4).map((m, i) => (
+                      <div class="flex flex-col-reverse gap-2 rounded-2xl border border-white/[0.08] bg-white/[0.04] p-[18px]">
+                        <dt class="text-sm leading-[1.4] text-muted">{m.label}</dt>
+                        <dd class="m-0">
+                          <span class="gt text-[34px] font-extrabold leading-none tracking-[-0.04em] [font-stretch:106%]" style={`animation-delay:${-2.5 * i}s`}>
+                            {m.value}
+                          </span>
+                        </dd>
+                      </div>
+                    ))
+                  }
+                </dl>
+                <ul aria-label="Stack" class="mt-6 flex flex-wrap gap-1.5">
+                  {capstone.data.stack.map((s) => <li class="mono-chip">{s}</li>)}
+                </ul>
+                <div class="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
+                  <a class="btn-g inline-flex min-h-[50px] items-center gap-2.5 rounded-[14px] px-[22px] text-[15px] font-bold" href={`/projects/${capstone.id}/`}>
+                    Read the case study <Icon name="arrow-right" size={18} class="arrow" />
+                  </a>
+                  {capstone.data.links.repo && (
+                    <a class="u inline-flex min-h-11 items-center gap-1.5 font-mono text-sm text-[#c9cdda]" href={capstone.data.links.repo} target="_blank" rel="noopener">
+                      App repo <Icon name="arrow-up-right" size={14} />
+                    </a>
+                  )}
+                  {capstone.data.links.gitops && (
+                    <a class="u inline-flex min-h-11 items-center gap-1.5 font-mono text-sm text-[#c9cdda]" href={capstone.data.links.gitops} target="_blank" rel="noopener">
+                      GitOps repo <Icon name="arrow-up-right" size={14} />
+                    </a>
+                  )}
+                </div>
+              </div>
+            </div>
+          </article>
         )
       }
-      <div class="mt-10 grid gap-6 lg:grid-cols-2">
-        <div class="rounded-2xl border border-line bg-surface p-6 shadow-card">
-          <p class="eyebrow flex items-center gap-2"><Icon name="file-text" size={14} /> Research</p>
+
+      <div class="mt-5 grid gap-5 [grid-template-columns:repeat(auto-fit,minmax(min(480px,100%),1fr))]">
+        {
+          duo.map((p, idx) => (
+            <div class="reveal">
+              <article aria-labelledby={`p${idx + 2}-title`} class="glass lift group relative flex h-full flex-col rounded-[26px] p-3.5">
+                <figure class="m-0 rounded-[18px] bg-white p-4">
+                  <Image src={p.data.cover} alt={p.data.coverAlt} widths={[480, 720, 960]} sizes="(min-width: 1100px) 640px, 100vw" class="block h-[300px] w-full object-contain" />
+                </figure>
+                <div class="flex flex-1 flex-col px-3.5 pb-2 pt-[22px]">
+                  <div class="flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-xs uppercase tracking-[0.06em]">
+                    <span class="rounded-full border px-2.5 py-[5px] font-bold" style={kindStyle(p.data.kind)}>
+                      {KIND_LABEL[p.data.kind]}
+                    </span>
+                    <span class="text-muted">{p.data.period}</span>
+                  </div>
+                  <h3 id={`p${idx + 2}-title`} class="mt-4 text-[25px] font-bold leading-[1.2] tracking-[-0.025em]">
+                    <a href={`/projects/${p.id}/`} class="after:absolute after:inset-0 focus-visible:outline-none">{p.data.title}</a>
+                  </h3>
+                  <p class="mt-3 text-base leading-[1.65] text-muted">{p.data.summary}</p>
+                  <div class="mt-5 flex flex-wrap gap-x-8 gap-y-2">
+                    {p.data.metrics.slice(-2).map((m, i) => (
+                      <p class="text-[15px] text-muted">
+                        <span class="gt text-2xl font-extrabold tracking-[-0.03em]" style={`animation-delay:${-2 - 4 * i}s`}>{m.value}</span> {m.label}
+                      </p>
+                    ))}
+                  </div>
+                  <span aria-hidden="true" class="mt-auto inline-flex min-h-11 items-center gap-2 self-start pt-4 text-[15px] font-bold">
+                    Read the project <Icon name="arrow-right" size={16} class="arrow" />
+                  </span>
+                </div>
+              </article>
+            </div>
+          ))
+        }
+      </div>
+
+      <div class="glass reveal mt-5 rounded-[26px] p-2.5">
+        <div class="flex items-center justify-between gap-4 px-[18px] pb-4 pt-3.5">
+          <h3 class="font-mono text-xs font-semibold uppercase tracking-[0.08em] text-[#c9cdda]">More projects</h3>
+          <span class="font-mono text-xs text-faint">{rest.length} of {projects.length}</span>
+        </div>
+        <ol>
           {
-            PAPERS.map((p) => (
-              <div class="mt-3">
-                <h3 class="font-semibold leading-snug text-ink">{p.title}</h3>
-                <p class="mt-2 text-sm text-muted">{p.summary}</p>
-                <p class="mt-3 font-mono text-xs text-faint">
-                  {p.status} · {p.year}
-                </p>
+            rest.map((p, i) => (
+              <li class="border-t border-white/[0.07]">
+                <a class="row flex flex-wrap items-center gap-x-7 gap-y-2 rounded-2xl px-[18px] py-5" href={`/projects/${p.id}/`}>
+                  <span class="gt flex-[0_0_36px] font-mono text-sm font-bold">{String(i + 4).padStart(2, '0')}</span>
+                  <span class="min-w-0 flex-[1_1_440px]">
+                    <span class="rt block text-[19px] font-semibold leading-[1.3] tracking-[-0.01em] transition-colors">{p.data.title}</span>
+                    <span class="mt-1 block font-mono text-[13px] text-faint">{p.data.origin}</span>
+                  </span>
+                  {p.data.metrics[0] && (
+                    <span class="inline-flex flex-none items-center gap-[7px] whitespace-nowrap rounded-full border border-[color-mix(in_oklab,var(--c2)_30%,transparent)] bg-[color-mix(in_oklab,var(--c2)_12%,transparent)] px-3 py-1.5 font-mono text-[13px] font-semibold text-[var(--c2)]">
+                      <span aria-hidden="true" class="size-1.5 rounded-full bg-[var(--c2)]" />
+                      {p.data.metrics[0].value} {p.data.metrics[0].label}
+                    </span>
+                  )}
+                  <span class="flex-[0_0_150px] font-mono text-[13px] text-muted">{p.data.period}</span>
+                  <Icon name="arrow-right" size={18} class="arrow" />
+                </a>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============ 02 STACK ============ -->
+    <section id="stack" aria-labelledby="stack-title" class="relative pt-[140px]">
+      <SectionHeading
+        id="stack-title"
+        eyebrow="02 · Stack"
+        dot="linear-gradient(135deg,var(--c2),var(--c3))"
+        title="The platform,"
+        accent="layer by layer."
+        description="The tools I use day to day, stacked the way a platform is built: Linux and the cloud at the bottom, then the code that describes it, the workloads, the pipeline that ships to them, and the signals that say it is healthy."
+      />
+      <div class="flex flex-wrap items-center gap-x-14 gap-y-10">
+        <div aria-hidden="true" class="relative h-[480px] min-w-[300px] flex-[0_1_400px]">
+          <div class="blob" style="width:340px;height:340px;left:50%;top:52%;margin:-170px 0 0 -170px;opacity:.35;background:radial-gradient(circle,var(--c2),transparent 70%)"></div>
+          {
+            [...layers].reverse().map((l, i) => (
+              <div class={i ? `ex${i + 1}` : ''} style={`position:absolute;left:50%;top:${262 - i * 38}px;margin-left:-115px`}>
+                <div
+                  class="iso"
+                  style={`background:linear-gradient(135deg,color-mix(in oklab,${l.col} 55%,transparent),color-mix(in oklab,${l.col} 12%,transparent));border:1px solid color-mix(in oklab,${l.col} 85%,transparent);box-shadow:0 0 60px -14px ${l.col},inset 0 0 40px -12px color-mix(in oklab,${l.col} 60%,transparent)`}
+                >
+                  {l.n}
+                </div>
               </div>
             ))
           }
         </div>
-        <div class="rounded-2xl border border-line bg-surface p-6 shadow-card">
-          <p class="eyebrow flex items-center gap-2"><Icon name="book" size={14} /> Study guides I wrote</p>
-          <ul class="mt-3 divide-y divide-line">
+        <ol class="flex min-w-0 flex-[1_1_640px] flex-col gap-2.5">
+          {
+            layers.map((l) => (
+              <li class="glass lift flex flex-wrap items-center gap-x-5 gap-y-3 rounded-[18px] px-[18px] py-4">
+                <div class="flex flex-[0_0_250px] items-center gap-3.5">
+                  <span
+                    class="grid size-[38px] flex-none place-items-center rounded-[11px] font-mono text-[13px] font-bold text-[#070a12]"
+                    style={`background:${l.col};box-shadow:0 6px 20px -6px ${l.col}`}
+                  >
+                    {l.n}
+                  </span>
+                  <h3 class="text-[19px] font-bold tracking-[-0.015em]">{l.name}</h3>
+                </div>
+                <ul class="flex min-w-0 flex-[1_1_320px] flex-wrap gap-1.5">
+                  {l.tools.map((t) => <li class="mono-chip">{t}</li>)}
+                </ul>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+      <div class="mt-6 grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(460px,100%),1fr))]">
+        {
+          also.map((g) => (
+            <div class="glass rounded-[20px] px-6 py-[22px]">
+              <h3 class="font-mono text-xs font-semibold uppercase tracking-[0.08em] text-muted">{g.group}</h3>
+              <ul class="mt-3.5 flex flex-wrap gap-1.5">
+                {g.items.map((t) => <li class="mono-chip">{t}</li>)}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- ============ 03 EXPERIENCE ============ -->
+    <section id="career" aria-labelledby="career-title" class="relative pt-[140px]">
+      <SectionHeading
+        id="career-title"
+        eyebrow="03 · Experience"
+        dot="linear-gradient(135deg,var(--c3),var(--c1))"
+        title="From app developer to"
+        accent="the platform underneath."
+        description="I started out shipping Flutter, .NET Core and Next.js apps. Today I design and automate the AWS and on-premise infrastructure those apps run on."
+        link={{ href: '/cv/', label: 'Full CV' }}
+      />
+      <div class="flex flex-wrap items-start gap-6">
+        <ol class="relative flex min-w-0 flex-[1_1_640px] flex-col gap-4 pl-8">
+          <li aria-hidden="true" class="absolute bottom-4 left-[7px] top-4 w-0.5 rounded bg-[linear-gradient(180deg,var(--c3),var(--c2),var(--c1),transparent)]"></li>
+          {
+            EXPERIENCE.flatMap((job) => job.roles.map((role) => ({ job, role }))).map(({ job, role }, i) => (
+              <li class="reveal relative">
+                <span
+                  aria-hidden="true"
+                  class:list={['absolute -left-8 top-7 size-4 rounded-full border-[3px] border-[#070a12]', i === 0 && 'pulse-dot']}
+                  style={`background:${i === 0 ? 'var(--c3)' : 'var(--c2)'}`}
+                />
+                <div class="glass lift rounded-[22px] px-7 py-6">
+                  <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 font-mono text-[13px]">
+                    <p class="font-semibold text-[var(--c2)]">
+                      {job.company} · {job.location.split(',')[0]}
+                    </p>
+                    <p class="text-muted">{role.period}</p>
+                  </div>
+                  <h3 class="mt-3 text-[22px] font-bold leading-tight tracking-[-0.02em]">{role.title}</h3>
+                  {role.focus && <p class="mt-1 text-[15px] text-muted">{role.focus}</p>}
+                  <ul class="mt-4 space-y-2.5">
+                    {role.bullets.slice(0, role.short ?? 3).map((b) => (
+                      <li class="flex gap-3 text-[15.5px] leading-relaxed text-[#c9cdda]">
+                        <span aria-hidden="true" class="mt-[9px] size-1.5 flex-none rotate-45 bg-[var(--c2)]" />
+                        <span>{b}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+        <div class="flex min-w-0 flex-[1_1_340px] flex-col gap-4 lg:sticky lg:top-6">
+          <div class="glass reveal relative overflow-hidden rounded-[22px] p-7">
+            <div aria-hidden="true" class="blob" style="width:240px;height:240px;right:-90px;top:-110px;opacity:.35;background:radial-gradient(circle,var(--c3),transparent 70%)"></div>
+            <h3 class="relative font-mono text-xs font-semibold uppercase tracking-[0.08em] text-muted">Education</h3>
+            <p class="relative mt-3.5 text-lg font-bold leading-snug">{edu.degree}</p>
+            <p class="relative mt-1 text-[15px] text-muted">{edu.school} · {edu.period}</p>
+            <p class="relative mt-4"><span class="gt text-[40px] font-extrabold leading-none tracking-[-0.04em]">3.91</span><span class="text-muted"> / 4.00 CGPA</span></p>
+            {edu.note && <p class="relative mt-3 text-sm text-muted">{edu.note}</p>}
+          </div>
+          <div class="glass reveal rounded-[22px] p-7">
+            <h3 class="font-mono text-xs font-semibold uppercase tracking-[0.08em] text-muted">Training</h3>
+            <p class="mt-3.5 text-lg font-bold">{ostad.name}</p>
+            <p class="mt-1 text-[15px] text-muted">{ostad.org} · {ostad.period}</p>
+            <p class="mt-3 text-sm leading-relaxed text-muted">{ostad.note}</p>
+          </div>
+          <div class="glass reveal rounded-[22px] p-7">
+            <h3 class="font-mono text-xs font-semibold uppercase tracking-[0.08em] text-muted">Languages</h3>
+            <ul class="mt-3.5 flex flex-wrap gap-1.5">
+              {LANGUAGES.map((l) => <li class="mono-chip">{l.name} · {l.level}</li>)}
+            </ul>
+          </div>
+          <a class="glass btn-glass reveal inline-flex min-h-[54px] items-center justify-center gap-2.5 rounded-[14px] px-6 font-bold" href={SITE.cvPdf} download>
+            Download CV (PDF) <Icon name="download" size={18} />
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 04 WRITING ============ -->
+    <section id="writing" aria-labelledby="writing-title" class="relative pt-[140px]">
+      <SectionHeading
+        id="writing-title"
+        eyebrow="04 · Writing & research"
+        dot="linear-gradient(135deg,var(--c1),var(--c3))"
+        title="Notes from"
+        accent="the build log."
+        description="Long-form write-ups of what I built, what broke, and how I fixed it."
+        link={{ href: '/blog/', label: 'All writing' }}
+      />
+      <div class="grid gap-5 [grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr))]">
+        {posts.map((p) => <div class="reveal"><PostCard post={p} /></div>)}
+      </div>
+      <div class="mt-5 grid gap-5 [grid-template-columns:repeat(auto-fit,minmax(min(460px,100%),1fr))]">
+        {
+          PAPERS.map((p) => (
+            <div class="glass reveal relative overflow-hidden rounded-[24px] p-7">
+              <div class="flex flex-wrap items-center gap-3">
+                <h3 class="font-mono text-xs font-semibold uppercase tracking-[0.08em] text-muted">Research</h3>
+                <span class="rounded-full border border-[#fbbf24]/40 bg-[#fbbf24]/10 px-2.5 py-0.5 font-mono text-xs font-bold text-[#fbbf24]">{p.status}</span>
+              </div>
+              <p class="mt-4 text-xl font-bold leading-snug tracking-[-0.015em]">{p.title}</p>
+              <p class="mt-3 text-[15px] leading-relaxed text-muted">{p.summary}</p>
+              <p class="mt-4 font-mono text-xs text-faint">{p.venue} · {p.year}</p>
+            </div>
+          ))
+        }
+        <div class="glass reveal rounded-[24px] p-7">
+          <h3 class="font-mono text-xs font-semibold uppercase tracking-[0.08em] text-muted">Study guides I wrote</h3>
+          <ul class="mt-3">
             {
               GUIDES.map((g) => (
-                <li class="flex items-baseline justify-between gap-4 py-2.5">
-                  <span class="font-semibold text-ink">{g.title}</span>
-                  <span class="shrink-0 font-mono text-xs text-faint">{g.pages ? `${g.pages} pages · ` : ''}{g.year}</span>
+                <li class="flex items-baseline justify-between gap-4 border-t border-white/[0.07] py-3 first:border-t-0">
+                  <span class="font-semibold">{g.title}</span>
+                  <span class="shrink-0 font-mono text-xs text-faint">
+                    {g.pages ? `${g.pages} pages · ` : ''}
+                    {g.year}
+                  </span>
                 </li>
               ))
             }
           </ul>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- ============ CONTACT ============ -->
-  <section class="container-page py-20 sm:py-24" aria-labelledby="contact-title">
-    <div class="relative overflow-hidden rounded-3xl border border-line bg-surface p-8 shadow-card sm:p-12">
-      <div class="dot-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_100%_0%,black,transparent_60%)]" aria-hidden="true"></div>
-      <div class="relative max-w-2xl">
-        <p class="eyebrow">05 / Contact</p>
-        <h2 id="contact-title" class="mt-3 text-3xl font-bold tracking-tight text-ink sm:text-4xl">Let's build something that deploys itself.</h2>
-        <p class="mt-4 text-muted">
-          Happy to talk about DevOps, platform and cloud engineering work, infrastructure as code, Kubernetes and CI/CD. Email is the fastest
-          way to reach me.
-        </p>
-        <div class="mt-8">
-          <CopyEmail />
+    <!-- ============ 05 CONTACT ============ -->
+    <section id="contact" aria-labelledby="contact-title" class="relative pt-[140px]">
+      <div class="glass reveal relative overflow-hidden rounded-[32px] px-[clamp(24px,5vw,72px)] py-[clamp(40px,6vw,88px)] text-center">
+        <div aria-hidden="true" class="grid-bg absolute inset-0"></div>
+        <div aria-hidden="true" class="blob d1" style="width:520px;height:520px;left:-160px;top:-220px;opacity:.4;background:radial-gradient(circle,var(--c1),transparent 65%)"></div>
+        <div aria-hidden="true" class="blob d2" style="width:480px;height:480px;right:-140px;bottom:-240px;opacity:.35;background:radial-gradient(circle,var(--c2),transparent 65%)"></div>
+        <div class="relative">
+          <p class="glass inline-flex items-center gap-2.5 rounded-full py-[7px] pl-2.5 pr-3.5 font-mono text-xs font-semibold uppercase tracking-[0.08em] text-[#c9cdda]">
+            <span aria-hidden="true" class="size-2 rounded-[2px] bg-[linear-gradient(135deg,var(--c2),var(--c1))]"></span>05 · Contact
+          </p>
+          <h2 id="contact-title" class="mx-auto mt-6 max-w-[900px] text-[clamp(38px,5vw,72px)] font-extrabold leading-[1.02] tracking-[-0.045em] [font-stretch:104%]">
+            Let’s build something that <span class="gt serif [font-stretch:100%]">deploys itself.</span>
+          </h2>
+          <p class="mx-auto mt-6 max-w-[620px] text-lg leading-[1.65] text-muted">
+            Happy to talk about DevOps, platform and cloud engineering, infrastructure as code, Kubernetes and CI/CD. Email is the fastest way to reach me.
+          </p>
+          <div class="mt-9 flex justify-center">
+            <CopyEmail />
+          </div>
+          <ul class="mt-8 flex flex-wrap justify-center gap-2.5">
+            <li><a class="glass btn-glass inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold" href={SITE.socials.linkedin} rel="me noopener" target="_blank"><Icon name="linkedin" size={15} /> LinkedIn</a></li>
+            <li><a class="glass btn-glass inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold" href={SITE.socials.github} rel="me noopener" target="_blank"><Icon name="github" size={15} /> GitHub</a></li>
+            <li><a class="glass btn-glass inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-sm font-semibold" href={SITE.socials.dockerhub} rel="me noopener" target="_blank"><Icon name="docker" size={15} /> Docker Hub</a></li>
+          </ul>
         </div>
-        <p class="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm">
-          <a href={SITE.socials.linkedin} rel="me noopener" target="_blank" class="inline-flex items-center gap-1.5 font-semibold text-muted hover:text-ink"
-            ><Icon name="linkedin" size={15} /> LinkedIn</a
-          >
-          <a href={SITE.socials.github} rel="me noopener" target="_blank" class="inline-flex items-center gap-1.5 font-semibold text-muted hover:text-ink"
-            ><Icon name="github" size={15} /> GitHub</a
-          >
-          <a href={SITE.socials.dockerhub} rel="me noopener" target="_blank" class="inline-flex items-center gap-1.5 font-semibold text-muted hover:text-ink"
-            ><Icon name="docker" size={15} /> Docker Hub</a
-          >
-        </p>
       </div>
-    </div>
-  </section>
+    </section>
+  </div>
 </BaseLayout>

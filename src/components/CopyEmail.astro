@@ -3,10 +3,10 @@ import Icon from './Icon.astro';
 import { SITE } from '../data/site';
 ---
 
-<div class="flex flex-wrap items-center gap-3">
+<div class="flex flex-wrap items-center justify-center gap-3">
   <a
     href={`mailto:${SITE.email}`}
-    class="inline-flex items-center gap-2 rounded-xl bg-accent px-5 py-3 font-semibold text-accent-ink shadow-sm transition hover:brightness-110"
+    class="btn-g inline-flex min-h-[54px] items-center gap-2 rounded-[14px] px-6 font-bold"
   >
     <Icon name="mail" size={18} />
     Email me
@@ -14,7 +14,7 @@ import { SITE } from '../data/site';
   <button
     type="button"
     data-copy-email={SITE.email}
-    class="inline-flex items-center gap-2 rounded-xl border border-line-strong bg-surface px-4 py-3 font-mono text-sm text-ink transition hover:border-accent"
+    class="glass btn-glass inline-flex min-h-[54px] items-center gap-2 rounded-[14px] px-5 font-mono text-[15px] text-ink"
   >
     <Icon name="copy" size={16} class="copy-icon" />
     <Icon name="check" size={16} class="check-icon hidden text-ok" />

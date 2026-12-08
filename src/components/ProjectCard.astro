@@ -15,57 +15,57 @@ const { data, id } = project;
 const metric = data.metrics[0];
 const kindClass =
   data.kind === 'work'
-    ? 'border-accent/30 bg-accent-soft text-accent'
+    ? 'border-[color-mix(in_oklab,var(--c2)_55%,transparent)] text-[var(--c2)]'
     : data.kind === 'capstone'
-      ? 'border-accent-2/30 bg-accent-2/10 text-accent-2'
-      : 'border-line bg-surface-2 text-muted';
+      ? 'border-transparent bg-[linear-gradient(90deg,var(--c1),var(--c2))] text-[#070a12]'
+      : 'border-[color-mix(in_oklab,var(--c3)_55%,transparent)] text-[var(--c3)]';
 ---
 
 <article
   class:list={[
-    'group relative flex overflow-hidden rounded-2xl border border-line bg-surface shadow-card transition duration-200 hover:-translate-y-0.5 hover:border-accent/60 focus-within:border-accent/60',
+    'glass lift group relative flex overflow-hidden rounded-[26px] p-3.5',
     wide ? 'flex-col lg:flex-row' : 'flex-col',
   ]}
 >
-  <div class:list={['relative overflow-hidden border-line bg-surface-2 p-3 sm:p-4', wide ? 'border-b lg:w-[58%] lg:border-b-0 lg:border-r' : 'border-b']}>
-    <div class:list={['overflow-hidden rounded-xl border border-line bg-white', wide ? 'aspect-[16/9]' : 'aspect-[16/10]']}>
+  <div class:list={['relative', wide && 'lg:w-[56%]']}>
+    <div class:list={['overflow-hidden rounded-[18px] bg-white p-3', wide ? 'aspect-[16/10]' : 'aspect-[16/10]']}>
       <Image
         src={data.cover}
         alt={data.coverAlt}
         widths={wide ? [640, 960, 1280] : [480, 720, 960]}
         sizes={wide ? '(min-width: 1024px) 640px, 100vw' : '(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw'}
-        class="h-full w-full object-contain transition duration-300 group-hover:scale-[1.02]"
+        class="h-full w-full object-contain"
         loading={eager ? 'eager' : 'lazy'}
         fetchpriority={eager ? 'high' : 'auto'}
       />
     </div>
   </div>
-  <div class:list={['flex flex-1 flex-col p-5 sm:p-6', wide && 'lg:justify-center lg:p-8']}>
+  <div class:list={['flex flex-1 flex-col px-3.5 pb-2 pt-5', wide && 'lg:justify-center lg:px-8']}>
     <div class="flex flex-wrap items-center gap-2">
-      <span class={`rounded-full border px-2.5 py-0.5 font-mono text-[0.7rem] font-semibold uppercase tracking-wider ${kindClass}`}>{KIND_LABEL[data.kind]}</span>
-      <span class="font-mono text-xs text-faint">{data.period}</span>
+      <span class={`rounded-full border px-2.5 py-1 font-mono text-[0.7rem] font-bold uppercase tracking-[0.06em] ${kindClass}`}>{KIND_LABEL[data.kind]}</span>
+      <span class="font-mono text-xs uppercase tracking-[0.06em] text-muted">{data.period}</span>
     </div>
-    <H class:list={['mt-3 font-bold tracking-tight text-ink', wide ? 'text-2xl sm:text-[1.7rem]' : 'text-lg sm:text-xl']}>
+    <H class:list={['mt-4 font-bold leading-[1.2] tracking-[-0.025em] text-ink', wide ? 'text-[clamp(26px,2.4vw,34px)]' : 'text-[22px]']}>
       <a href={`/projects/${id}/`} class="after:absolute after:inset-0 focus-visible:outline-none">{data.title}</a>
     </H>
     <p class="mt-1 font-mono text-xs text-faint">{data.origin}</p>
     <p class:list={['mt-3 text-muted', wide ? 'text-base' : 'text-[0.95rem]']}>{data.summary}</p>
     <ul class="mt-4 flex flex-wrap gap-1.5" aria-label="Tech stack">
-      {data.stack.slice(0, wide ? 7 : 5).map((s) => <li class="chip">{s}</li>)}
-      {data.stack.length > (wide ? 7 : 5) && <li class="chip text-muted">+{data.stack.length - (wide ? 7 : 5)}</li>}
+      {data.stack.slice(0, wide ? 7 : 5).map((s) => <li class="mono-chip">{s}</li>)}
+      {data.stack.length > (wide ? 7 : 5) && <li class="mono-chip">+{data.stack.length - (wide ? 7 : 5)}</li>}
     </ul>
     <div class="mt-auto flex items-end justify-between gap-4 pt-5">
       {
         metric ? (
-          <p class="font-mono text-sm text-muted">
-            <span class="text-base font-bold text-accent">{metric.value}</span> {metric.label}
+          <p class="text-[15px] text-muted">
+            <span class="gt text-xl font-extrabold tracking-[-0.03em]">{metric.value}</span> {metric.label}
           </p>
         ) : (
           <span />
         )
       }
-      <span class="inline-flex items-center gap-1 text-sm font-semibold text-accent" aria-hidden="true">
-        Read <Icon name="arrow-right" size={15} class="transition-transform group-hover:translate-x-0.5" />
+      <span class="inline-flex items-center gap-2 text-[15px] font-bold text-ink" aria-hidden="true">
+        Read <Icon name="arrow-right" size={15} class="arrow" />
       </span>
     </div>
   </div>
