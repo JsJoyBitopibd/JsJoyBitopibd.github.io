@@ -21,7 +21,7 @@ CONTENT = ROOT / "src" / "content"
 HEADSHOT = ROOT / "src" / "assets" / "headshot.jpg"
 OUT = ROOT / "public" / "og"
 W, H = 1200, 630
-SITE_LABEL = "jsjoybitopibd.github.io"  # change together with `site` in astro.config.mjs
+SITE_LABEL = "portfolio.tourwithjoy.com"  # change together with `site` in astro.config.mjs
 
 KIND = {"work": "WORK", "capstone": "CAPSTONE", "course-lab": "COURSE LAB"}
 

@@ -1,6 +1,6 @@
 # Joyanta Sarker Joy · portfolio
 
-Source of **[jsjoybitopibd.github.io](https://jsjoybitopibd.github.io/)**, the portfolio of Joyanta Sarker Joy, DevOps Engineer.
+Source of **[portfolio.tourwithjoy.com](https://portfolio.tourwithjoy.com/)**, the portfolio of Joyanta Sarker Joy, DevOps Engineer.
 
 Static site built with [Astro](https://astro.build) and Tailwind CSS 4, deployed to GitHub Pages by GitHub Actions. There is no server, no database, no tracking and no third-party requests. Every page is plain HTML with about 1 KB of JavaScript for the theme toggle, mobile menu and copy-email button.
 
@@ -54,15 +54,15 @@ It scans everything git would commit, plus `dist/`, for cloud keys, tokens, priv
 
 Pushing to `main` runs `.github/workflows/deploy.yml`: secrets scan, `astro check`, build, then deploy to GitHub Pages. It takes about two minutes.
 
-## Move to a custom domain
+## Custom domain
 
-1. Buy the domain, then add DNS records at the registrar:
-   - apex `A` records: `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
-   - apex `AAAA` records: `2606:50c0:8000::153`, `2606:50c0:8001::153`, `2606:50c0:8002::153`, `2606:50c0:8003::153`
-   - `www` `CNAME` to `jsjoybitopibd.github.io`
-2. GitHub: Settings → Pages → Custom domain → enter the domain, wait for the DNS check, then tick **Enforce HTTPS**.
-3. In this repo: add `public/CNAME` containing just the domain, change `site` in `astro.config.mjs`, and change `SITE_LABEL` in `scripts/og_cards.py` (then re-run it). Push.
-4. In Google Search Console, add the new domain and submit `https://<domain>/sitemap-index.xml`.
+The site is served at `portfolio.tourwithjoy.com` (GitHub also redirects `jsjoybitopibd.github.io` there).
+
+- DNS (Namecheap → Advanced DNS): `CNAME` record, host `portfolio`, value `jsjoybitopibd.github.io.`
+- GitHub: Settings → Pages → Custom domain = `portfolio.tourwithjoy.com`, **Enforce HTTPS** on.
+- In this repo the domain appears in `public/CNAME`, `site` in `astro.config.mjs` and `SITE_LABEL` in `scripts/og_cards.py`.
+
+To move to another domain later, change those three places, re-run `python -I scripts/og_cards.py`, update the DNS and the Pages setting, and push. GitHub Pages cannot redirect from an old custom domain, so the old address stops working: pick a long-term domain.
 
 ## Search engines
 

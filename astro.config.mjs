@@ -5,7 +5,7 @@ import sitemap from '@astrojs/sitemap';
 
 // The public URL of the site. When the custom domain is live, change this
 // (e.g. 'https://joyantasarkerjoy.com') and add public/CNAME with the domain.
-const SITE = 'https://jsjoybitopibd.github.io';
+const SITE = 'https://portfolio.tourwithjoy.com';
 
 // https://astro.build/config
 export default defineConfig({
